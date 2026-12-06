@@ -8,12 +8,13 @@ import AdminTournament from './pages/AdminTournament';
 import NewTournament from './pages/NewTournament';
 import AdminRoute from './components/AdminRoute';
 import Header from './components/Header';
+import MobileNav from './components/MobileNav';
 
 export default function App() {
   return (
     <BrowserRouter>
       <Header />
-      <main className="container mx-auto px-4 py-6">
+      <main className="container mx-auto px-4 py-6 pb-16 md:pb-0">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/leaderboard/:id" element={<Leaderboard />} />
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/admin/tournament/:id" element={<AdminRoute><AdminTournament /></AdminRoute>} />
         </Routes>
       </main>
+      <MobileNav />
     </BrowserRouter>
   );
 }

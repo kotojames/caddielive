@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Shared components and API client additions: Spinner, ErrorBanner, MobileNav components plus api.js helper functions for the new backend routes. These are depended upon by FEAT-003 pages so must be built first.",
+  "status": "completed",
+  "steps": [
+    "Create client/src/components/Spinner.jsx — a simple centered animated spinner. Use a Tailwind animate-spin div: <div className='flex justify-center items-center py-12'><div className='w-10 h-10 border-4 border-green-900 border-t-transparent rounded-full animate-spin' /></div>. Export default.",
+    "Create client/src/components/ErrorBanner.jsx — accepts a 'message' prop. Renders a red-bg banner: <div className='bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4'>{message}</div>. If message is falsy, return null. Export default.",
+    "Create client/src/components/MobileNav.jsx — renders a fixed bottom bar visible only on mobile (md:hidden). Three links: Home (/), Leaderboard (links to first active tournament or /), Admin (/admin/dashboard). Each shows an emoji icon and label. Use react-router-dom Link. Classes: 'fixed bottom-0 left-0 right-0 bg-green-900 text-white flex md:hidden z-50'. Each item: 'flex flex-col items-center py-2 px-4 text-xs text-gold-300 hover:text-gold-500'. Emoji icons: 🏠 Home, 🏆 Leaderboard, ⚙️ Admin. Export default.",
+    "Modify client/src/App.jsx — import MobileNav and render it inside BrowserRouter, after <main>. Add a bottom padding class to <main> to prevent content hiding behind the fixed bar: add 'pb-16 md:pb-0' to the main className.",
+    "Modify client/src/api.js — append these named exports after the default export: export const patchTournament = (id, data) => api.patch(`/tournaments/${id}`, data); export const deleteTournament = (id) => api.delete(`/tournaments/${id}`); export const patchPlayer = (id, data) => api.patch(`/players/${id}`, data); export const deletePlayer = (id) => api.delete(`/players/${id}`); export const batchScores = (tournamentId, scores) => api.post(`/tournaments/${tournamentId}/scores/batch`, { scores });",
+    "Modify client/src/components/Header.jsx — update the header element: add 'golf emoji + LongeGolf Club in gold on green' per spec. The emoji ⛳ is already there. Ensure the brand text uses text-gold-500 class. Add a hamburger menu button (☰) visible only on mobile (md:hidden) that toggles a boolean state; when open, render the nav links in a dropdown overlay below the header. The nav links (Tournaments, Admin) should be hidden on mobile (hidden md:flex) and replaced by the hamburger. Use useState for menuOpen. Close menu on link click.",
+    "Modify client/index.html — replace the vite.svg favicon link with <link rel='icon' href='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛳</text></svg>' />.",
+    "Run the client build to confirm no JSX errors: cd client && npm run build — must complete with no errors."
+  ],
+  "acceptance_criteria": [
+    "Spinner component renders a centered green spinner",
+    "ErrorBanner renders red text when given a message, renders nothing when message is empty/null",
+    "MobileNav fixed bottom bar visible on narrow screens with Home, Leaderboard, Admin links",
+    "Header hamburger menu appears on mobile and toggles nav links",
+    "Favicon shows golf emoji in browser tab",
+    "api.js exports patchTournament, deleteTournament, patchPlayer, deletePlayer, batchScores as named exports",
+    "cd client && npm run build completes without errors"
+  ],
+  "verification": [
+    "cd client && npm run build  — Vite build must complete with exit code 0 and no error output"
+  ],
+  "blocked_reason": null,
+  "findings": "Spinner.jsx, ErrorBanner.jsx, MobileNav.jsx created in client/src/components/. Header.jsx updated with hamburger menu (useState, md:hidden nav, mobile dropdown). App.jsx imports MobileNav and renders it after <main>; main has pb-16 md:pb-0. api.js has 5 new named exports: patchTournament, deleteTournament, patchPlayer, deletePlayer, batchScores. index.html favicon replaced with inline golf emoji SVG. Build verified: exit 0, 133 modules transformed."
+}
