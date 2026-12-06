@@ -1,7 +1,7 @@
 {
   "task_id": "task-golf-enhancements",
   "task_description": "Add all key live-score features to the LongeGolf Club app: backend CRUD routes, batch score entry, enhanced leaderboard with position changes, full scorecard with color coding, mobile-responsive layout, and UI polish.",
-  "status": "pending",
+  "status": "completed",
   "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
   "blocked_reason": null
 }
