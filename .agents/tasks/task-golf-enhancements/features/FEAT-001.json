@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Backend additions: add PATCH /api/tournaments/:id, DELETE /api/tournaments/:id (cascade), PATCH /api/players/:id, DELETE /api/players/:id, and POST /api/tournaments/:id/scores/batch. All in server/server.js using the existing better-sqlite3 synchronous API and requireAuth middleware pattern.",
+  "status": "completed",
+  "steps": [
+    "Open server/server.js. After the existing PATCH /api/tournaments/:id/status route, add PATCH /api/tournaments/:id — accepts { name, date } in req.body, runs UPDATE tournaments SET name=?, date=? WHERE id=?, re-reads the row, emits 'tournament_update' via io.emit, returns the updated row. Protect with requireAuth.",
+    "After the PATCH route, add DELETE /api/tournaments/:id — runs four DELETE statements in a transaction: DELETE FROM scores WHERE tournament_id=?, DELETE FROM pars WHERE tournament_id=?, DELETE FROM tournament_players WHERE tournament_id=?, DELETE FROM tournaments WHERE id=?. Use db.transaction(). Emit 'tournament_deleted' with { tournamentId }. Return { ok: true }. Protect with requireAuth.",
+    "After the existing POST /api/players route, add PATCH /api/players/:id — accepts { name, handicap } in req.body, runs UPDATE players SET name=?, handicap=? WHERE id=?, returns the updated player. Protect with requireAuth.",
+    "After the PATCH /api/players/:id route, add DELETE /api/players/:id — deletes from tournament_players WHERE player_id=? first, then DELETE FROM players WHERE id=?. Use db.transaction(). Return { ok: true }. Protect with requireAuth.",
+    "After the existing POST /api/tournaments/:id/scores route, add POST /api/tournaments/:id/scores/batch — accepts { scores: [{ player_id, hole, strokes }] } in req.body. Loop through the array; for each entry look up the par from the pars table (default 4 if missing) and run the same INSERT ... ON CONFLICT DO UPDATE upsert used by the single-score route. After all upserts, call computeLeaderboard and emit 'score_update'. Return { ok: true, leaderboard }. Protect with requireAuth.",
+    "Confirm no existing routes were changed and the server starts: in server/ run `node server.js` — it should log 'LongeGolf server running on http://localhost:3001' with no thrown errors, then stop it."
+  ],
+  "acceptance_criteria": [
+    "node server.js starts without errors",
+    "PATCH /api/tournaments/:id with Authorization: Bearer ok header updates name/date and returns the updated tournament JSON",
+    "DELETE /api/tournaments/:id removes the tournament row and all related scores, pars, and tournament_players rows",
+    "PATCH /api/players/:id updates name and handicap",
+    "DELETE /api/players/:id removes the player and their tournament_players rows",
+    "POST /api/tournaments/:id/scores/batch accepts an array of score objects and returns a leaderboard"
+  ],
+  "verification": [
+    "cd server && node server.js  — server logs 'LongeGolf server running on http://localhost:3001' and does not throw on startup"
+  ],
+  "blocked_reason": null,
+  "findings": "All five routes added to server/server.js: PATCH /api/tournaments/:id, DELETE /api/tournaments/:id (cascade via transaction), PATCH /api/players/:id, DELETE /api/players/:id (cascade via transaction), POST /api/tournaments/:id/scores/batch. PATCH /api/tournaments/:id/status was left unchanged (placed before the new PATCH so Express matches the more-specific /status path first). Server starts with no errors on :3001. Later steps can rely on these routes being present in server/server.js."
+}

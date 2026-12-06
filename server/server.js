@@ -191,6 +191,27 @@ app.patch('/api/tournaments/:id/status', requireAuth, (req, res) => {
   res.json(updated);
 });
 
+app.patch('/api/tournaments/:id', requireAuth, (req, res) => {
+  const { name, date } = req.body;
+  db.prepare('UPDATE tournaments SET name = ?, date = ? WHERE id = ?').run(name, date, req.params.id);
+  const updated = db.prepare('SELECT * FROM tournaments WHERE id = ?').get(req.params.id);
+  io.emit('tournament_update', { tournament: updated });
+  res.json(updated);
+});
+
+app.delete('/api/tournaments/:id', requireAuth, (req, res) => {
+  const id = req.params.id;
+  const deleteTournament = db.transaction((tid) => {
+    db.prepare('DELETE FROM scores WHERE tournament_id = ?').run(tid);
+    db.prepare('DELETE FROM pars WHERE tournament_id = ?').run(tid);
+    db.prepare('DELETE FROM tournament_players WHERE tournament_id = ?').run(tid);
+    db.prepare('DELETE FROM tournaments WHERE id = ?').run(tid);
+  });
+  deleteTournament(id);
+  io.emit('tournament_deleted', { tournamentId: Number(id) });
+  res.json({ ok: true });
+});
+
 // ── Player routes ─────────────────────────────────────────────────────────────
 app.get('/api/players', (req, res) => {
   const rows = db.prepare('SELECT * FROM players ORDER BY name').all();
@@ -202,6 +223,23 @@ app.post('/api/players', requireAuth, (req, res) => {
   const result = db.prepare('INSERT INTO players (name, handicap) VALUES (?, ?)').run(name, handicap);
   const created = db.prepare('SELECT * FROM players WHERE id = ?').get(result.lastInsertRowid);
   res.status(201).json(created);
+});
+
+app.patch('/api/players/:id', requireAuth, (req, res) => {
+  const { name, handicap } = req.body;
+  db.prepare('UPDATE players SET name = ?, handicap = ? WHERE id = ?').run(name, handicap, req.params.id);
+  const updated = db.prepare('SELECT * FROM players WHERE id = ?').get(req.params.id);
+  res.json(updated);
+});
+
+app.delete('/api/players/:id', requireAuth, (req, res) => {
+  const id = req.params.id;
+  const deletePlayer = db.transaction((pid) => {
+    db.prepare('DELETE FROM tournament_players WHERE player_id = ?').run(pid);
+    db.prepare('DELETE FROM players WHERE id = ?').run(pid);
+  });
+  deletePlayer(id);
+  res.json({ ok: true });
 });
 
 app.post('/api/tournaments/:id/players', requireAuth, (req, res) => {
@@ -238,6 +276,26 @@ app.post('/api/tournaments/:id/scores', requireAuth, (req, res) => {
   ).run(req.params.id, player_id, hole, strokes, par);
   const leaderboard = computeLeaderboard(req.params.id);
   io.emit('score_update', { tournamentId: Number(req.params.id), leaderboard });
+  res.json({ ok: true, leaderboard });
+});
+
+app.post('/api/tournaments/:id/scores/batch', requireAuth, (req, res) => {
+  const { scores } = req.body;
+  const tid = req.params.id;
+  const upsert = db.prepare(
+    'INSERT INTO scores (tournament_id, player_id, hole, strokes, par) VALUES (?, ?, ?, ?, ?) ON CONFLICT(tournament_id, player_id, hole) DO UPDATE SET strokes = excluded.strokes, par = excluded.par'
+  );
+  const getPar = db.prepare('SELECT par FROM pars WHERE tournament_id = ? AND hole = ?');
+  const batchUpsert = db.transaction((entries) => {
+    for (const entry of entries) {
+      const parRow = getPar.get(tid, entry.hole);
+      const par = parRow ? parRow.par : 4;
+      upsert.run(tid, entry.player_id, entry.hole, entry.strokes, par);
+    }
+  });
+  batchUpsert(scores);
+  const leaderboard = computeLeaderboard(tid);
+  io.emit('score_update', { tournamentId: Number(tid), leaderboard });
   res.json({ ok: true, leaderboard });
 });
 
