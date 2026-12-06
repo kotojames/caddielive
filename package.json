@@ -1,0 +1,8 @@
+{
+  "name": "longegolf-live",
+  "scripts": {
+    "server": "cd server; node server.js",
+    "client": "cd client; npm run dev",
+    "install:all": "cd server; npm install; cd ../client; npm install"
+  }
+}
