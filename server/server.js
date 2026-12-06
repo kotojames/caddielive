@@ -147,7 +147,7 @@ app.post('/api/auth/login', (req, res) => {
 
 // ── Tournament routes ─────────────────────────────────────────────────────────
 app.get('/api/tournaments', (req, res) => {
-  const rows = db.prepare('SELECT * FROM tournaments ORDER BY created_at DESC').all();
+  const rows = db.prepare('SELECT t.*, COUNT(tp.player_id) as player_count FROM tournaments t LEFT JOIN tournament_players tp ON tp.tournament_id = t.id GROUP BY t.id ORDER BY t.created_at DESC').all();
   res.json(rows);
 });
 

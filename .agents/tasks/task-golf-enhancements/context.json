@@ -1,0 +1,31 @@
+{
+  "project_type": "Node.js/Express REST+Socket.io server + Vite/React/Tailwind client, two separate npm packages in one repo",
+  "language": "JavaScript (server: CommonJS, client: ESM/JSX)",
+  "build_system": "Vite 5 for client (vite build), plain node for server. No monorepo tool. Root package.json has convenience scripts only. Client uses Tailwind 3 via PostCSS.",
+  "test_framework": "None — no test suite exists. Verification is: build succeeds + manual smoke check in browser.",
+  "build_command": "cd client && npm run build",
+  "test_command": "cd client && npm run build  (zero test suite; build success = passing)",
+  "verification_instructions": "1. cd server && node server.js  (should log 'LongeGolf server running on http://localhost:3001'). 2. In a second terminal: cd client && npm run dev  (should open on http://localhost:5173 with /api proxied to :3001). 3. Visit http://localhost:5173 and confirm the page loads without console errors. 4. cd client && npm run build  — must complete with no errors.",
+  "snapshot_or_generated_files": null,
+  "environment_constraints": "Windows/PowerShell workspace. Server runs on :3001, client dev on :5173. Vite proxies /api to :3001 (check client/vite.config.js if proxy config needs adding). No test runner to run. Do NOT use ESM import/export syntax in server/server.js — it is CommonJS (require/module.exports).",
+  "contribution_requirements": "No AGENTS.md or CONTRIBUTING.md found. Follow conventions visible in the existing code: Tailwind utility classes, functional React components with hooks, axios via the api.js singleton, requireAuth middleware for all mutating server routes.",
+  "key_patterns": "Server: better-sqlite3 synchronous API, INSERT OR REPLACE for upserts, io.emit() after score/status changes, requireAuth on all POST/PATCH/DELETE. Client: api.js axios instance with Bearer token interceptor, Tailwind classes inline, gold-500/green-900 color scheme, react-router-dom v6 Routes. Tailwind colors: green-900=#1a4731, gold-500=#c9a84c. No shared types or utilities — each file is standalone.",
+  "relevant_files": [
+    "server/server.js",
+    "client/src/api.js",
+    "client/src/App.jsx",
+    "client/src/components/Header.jsx",
+    "client/src/components/AdminRoute.jsx",
+    "client/src/pages/Home.jsx",
+    "client/src/pages/Leaderboard.jsx",
+    "client/src/pages/Scorecard.jsx",
+    "client/src/pages/AdminLogin.jsx",
+    "client/src/pages/AdminDashboard.jsx",
+    "client/src/pages/AdminTournament.jsx",
+    "client/src/pages/NewTournament.jsx",
+    "client/tailwind.config.js",
+    "client/src/index.css",
+    "client/index.html"
+  ],
+  "directory_structure": "LONGE-LIVE/ — root with convenience package.json. server/ — Express+SQLite server, single file server.js, golf.db auto-created. client/ — Vite+React app. client/src/components/ — Header.jsx, AdminRoute.jsx. client/src/pages/ — one file per route. client/index.html — entry HTML. .agents/tasks/ — planning artifacts (this directory)."
+}
