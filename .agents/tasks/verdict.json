@@ -1,0 +1,10 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "MobileNav Leaderboard link routes to '/' instead of an active tournament leaderboard — mobile users land on the homepage when tapping the Leaderboard tab.",
+    "requireAuth uses a static bearer token ('Bearer ok') that never expires; any user who reads localStorage can call cascade-delete and other mutating endpoints.",
+    "No score deletion route exists — a mistakenly entered score can only be overwritten, not cleared from the grid or via API.",
+    "No automated tests cover computeLeaderboard sort logic, Stableford points calculation, or the batch upsert/cascade-delete transactions."
+  ],
+  "reviewDoc": ".agents/tasks/2026-12-06-122144-review.md"
+}

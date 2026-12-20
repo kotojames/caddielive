@@ -6,6 +6,9 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Calibri', 'Nunito', 'system-ui', 'sans-serif'],
+      },
       colors: {
         green: {
           900: '#1a4731',

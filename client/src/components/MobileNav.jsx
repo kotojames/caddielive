@@ -1,20 +1,26 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 export default function MobileNav() {
+  const { pathname } = useLocation();
+  const isPublicBoard = pathname.startsWith('/leaderboard') || pathname.startsWith('/live/') || pathname.startsWith('/scorecard');
+  if (isPublicBoard) return null;
+
+  const isHome = pathname === '/';
+  const isScorer = pathname.startsWith('/scorer');
+  const isAdmin = pathname.startsWith('/admin');
+  const isManagementPage = pathname.startsWith('/admin') || pathname.startsWith('/scorer');
+  if (!isManagementPage) return null;
+
+  const itemClass = (active) =>
+    `flex items-center justify-center min-h-[50px] px-3 text-xs tracking-wider uppercase flex-1 border-t-2 transition-colors ${
+      active ? 'font-semibold border-[#2d9ea3] text-[#2d9ea3]' : 'text-gray-600 font-normal border-transparent'
+    }`;
+
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-green-900 text-white flex md:hidden z-50">
-      <Link to="/" className="flex flex-col items-center py-2 px-4 text-xs text-gold-300 hover:text-gold-500 flex-1">
-        <span>🏠</span>
-        <span>Home</span>
-      </Link>
-      <Link to="/" className="flex flex-col items-center py-2 px-4 text-xs text-gold-300 hover:text-gold-500 flex-1">
-        <span>🏆</span>
-        <span>Leaderboard</span>
-      </Link>
-      <Link to="/admin/dashboard" className="flex flex-col items-center py-2 px-4 text-xs text-gold-300 hover:text-gold-500 flex-1">
-        <span>⚙️</span>
-        <span>Admin</span>
-      </Link>
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 flex bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-6px_20px_rgba(10,40,40,0.10)] pb-[env(safe-area-inset-bottom)]">
+      <Link to="/" className={itemClass(isHome)}>Tournaments</Link>
+      <Link to="/scorer" className={itemClass(isScorer)}>Scorer</Link>
+      <Link to="/admin" className={itemClass(isAdmin)}>Admin</Link>
     </nav>
   );
 }

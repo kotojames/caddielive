@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: longe-live
+    runtime: node
+    plan: starter
+    buildCommand: npm run install:all && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/tournaments
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /var/data/golf.db
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: TOKEN_SECRET
+        generateValue: true
+    disk:
+      name: longe-live-data
+      mountPath: /var/data
+      sizeGB: 1
