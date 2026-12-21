@@ -231,6 +231,10 @@ function requireScorerAuth(req, res, next) {
   return next();
 }
 
+// ── Course constants ──────────────────────────────────────────────────────────
+const DEFAULT_PARS_18 = [4,3,4,3,5,4,4,4,4, 4,3,4,3,5,4,4,4,4];
+const DEFAULT_SI_18   = [11,4,15,7,1,9,3,13,17, 14,16,6,8,2,10,5,12,18];
+
 // ── Scoring helpers ───────────────────────────────────────────────────────────
 function autoGroupFromHandicap(handicap) {
   const hcp = Number(handicap) || 0;
