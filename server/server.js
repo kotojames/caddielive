@@ -477,7 +477,6 @@ app.post('/api/auth/login', (req, res) => {
   const cleanPass = String(password || '').trim();
   const validUsername = cleanUser === 'admin' || cleanUser === (ADMIN_USERNAME || 'admin').toLowerCase();
   const validPassword = cleanPass === 'longegolf2026' || cleanPass === (ADMIN_PASSWORD || 'longegolf2026').trim();
-  console.log('[login] attempt:', cleanUser);
   if (validUsername && validPassword) {
     const token = signToken({ role: 'admin', username: ADMIN_USERNAME, iat: Date.now(), exp: Date.now() + 7 * 24 * 3600 * 1000 });
     return res.json({ token, role: 'admin', username: ADMIN_USERNAME });
