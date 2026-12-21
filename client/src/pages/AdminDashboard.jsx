@@ -227,8 +227,7 @@ export default function AdminDashboard() {
         name: data.name,
         date: data.date,
         format: data.format || 'stroke',
-        weather_temp: data.weather_temp || '',
-        scoring_freq: data.scoring_freq || 'Hole-by-Hole',
+                scoring_freq: data.scoring_freq || 'Hole-by-Hole',
         sponsorsText: (data.sponsors || []).map(s => (typeof s === 'string' ? s : s.name)).join(', '),
         marker_pin: data.marker_pin || '',
       });
@@ -238,8 +237,7 @@ export default function AdminDashboard() {
         name: t.name,
         date: t.date,
         format: t.format || 'stroke',
-        weather_temp: t.weather_temp || '',
-        scoring_freq: t.scoring_freq || 'Hole-by-Hole',
+                scoring_freq: t.scoring_freq || 'Hole-by-Hole',
         sponsorsText: (t.sponsors || []).map(s => (typeof s === 'string' ? s : s.name)).join(', '),
         marker_pin: '',
       });
@@ -259,8 +257,7 @@ export default function AdminDashboard() {
         name: editingTournament.name,
         date: editingTournament.date,
         format: editingTournament.format,
-        weather_temp: editingTournament.weather_temp || null,
-        scoring_freq: editingTournament.scoring_freq,
+                scoring_freq: editingTournament.scoring_freq,
         sponsors,
         marker_pin: editingTournament.marker_pin || null,
       });
@@ -570,14 +567,7 @@ export default function AdminDashboard() {
                         <option value="stableford">Stableford</option>
                       </select>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                      <input
-                        type="number"
-                        value={editingTournament.weather_temp}
-                        onChange={e => setEditingTournament(et => ({ ...et, weather_temp: e.target.value }))}
-                        placeholder="Temp °C (e.g. 29)"
-                        className="border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm bg-white text-gray-800 placeholder-gray-400"
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <select
                         value={editingTournament.scoring_freq}
                         onChange={e => setEditingTournament(et => ({ ...et, scoring_freq: e.target.value }))}

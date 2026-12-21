@@ -77,7 +77,6 @@ export default function NewTournament() {
     date: '',
     format: 'stroke',
     location: 'MaryLouise Simkins Memorial Golf Club',
-    weather_temp: '',
     scoring_freq: 'Hole-by-Hole',
     sponsorsText: '',
     marker_pin: '',
@@ -125,7 +124,6 @@ export default function NewTournament() {
         date: form.date,
         format: form.format,
         location: form.location,
-        weather_temp: form.weather_temp || null,
         scoring_freq: form.scoring_freq,
         marker_pin: form.marker_pin || null,
         sponsors,
@@ -238,17 +236,7 @@ export default function NewTournament() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs tracking-widest uppercase text-gray-500 mb-1">Weather Temp (°C)</label>
-              <input
-                type="number"
-                value={form.weather_temp}
-                onChange={e => setForm(f => ({ ...f, weather_temp: e.target.value }))}
-                placeholder="e.g. 29"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
-              />
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs tracking-widest uppercase text-gray-500 mb-1">Update Freq</label>
               <select

@@ -538,11 +538,6 @@ export default function Leaderboard() {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                {tournament.weather_temp && (
-                  <span className="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-medium">
-                    {tournament.weather_temp}°C {tournament.weather_condition || ''}
-                  </span>
-                )}
                 <span
                   className={`inline-block px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wider ${
                     tournament.status === 'active' ? 'text-white' : 'bg-gray-100 text-gray-600'
