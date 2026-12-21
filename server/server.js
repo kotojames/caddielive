@@ -20,8 +20,13 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'longegolf2026';
 const TOKEN_SECRET = process.env.TOKEN_SECRET || crypto.createHash('sha256').update(`longegolf:${ADMIN_USERNAME}:${ADMIN_PASSWORD}`).digest('hex');
 
 // ── Database setup & safe migrations ──────────────────────────────────────────
-const dbPath = process.env.DB_PATH || path.join(__dirname, 'golf.db');
-fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+let dbPath = process.env.DB_PATH || path.join(__dirname, 'golf.db');
+try {
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  fs.accessSync(path.dirname(dbPath), fs.constants.W_OK);
+} catch {
+  dbPath = path.join(__dirname, 'golf.db');
+}
 const db = new Database(dbPath);
 
 db.exec(`
