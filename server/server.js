@@ -14,6 +14,10 @@ const io = new Server(server, {
   cors: { origin: '*', methods: ['GET', 'POST', 'PATCH', 'DELETE'] }
 });
 
+app.use(cors());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
+
 const PORT = process.env.PORT || 3001;
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'longegolf2026';
@@ -470,8 +474,10 @@ function computeLeaderboard(tournamentId) {
 app.post('/api/auth/login', (req, res) => {
   const { username, password } = req.body || {};
   const cleanUser = String(username || '').trim().toLowerCase();
-  const validUsername = cleanUser === 'admin' || cleanUser === ADMIN_USERNAME.toLowerCase();
-  const validPassword = password === 'longegolf2026' || password === ADMIN_PASSWORD;
+  const cleanPass = String(password || '').trim();
+  const validUsername = cleanUser === 'admin' || cleanUser === (ADMIN_USERNAME || 'admin').toLowerCase();
+  const validPassword = cleanPass === 'longegolf2026' || cleanPass === (ADMIN_PASSWORD || 'longegolf2026').trim();
+  console.log('[login] attempt:', cleanUser);
   if (validUsername && validPassword) {
     const token = signToken({ role: 'admin', username: ADMIN_USERNAME, iat: Date.now(), exp: Date.now() + 7 * 24 * 3600 * 1000 });
     return res.json({ token, role: 'admin', username: ADMIN_USERNAME });
