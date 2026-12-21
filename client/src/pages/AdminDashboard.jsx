@@ -572,9 +572,10 @@ export default function AdminDashboard() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                       <input
+                        type="number"
                         value={editingTournament.weather_temp}
                         onChange={e => setEditingTournament(et => ({ ...et, weather_temp: e.target.value }))}
-                        placeholder="Weather (e.g. 29°C)"
+                        placeholder="Temp °C (e.g. 29)"
                         className="border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm bg-white text-gray-800 placeholder-gray-400"
                       />
                       <select

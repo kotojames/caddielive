@@ -240,11 +240,12 @@ export default function NewTournament() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs tracking-widest uppercase text-gray-500 mb-1">Weather Temp</label>
+              <label className="block text-xs tracking-widest uppercase text-gray-500 mb-1">Weather Temp (°C)</label>
               <input
+                type="number"
                 value={form.weather_temp}
                 onChange={e => setForm(f => ({ ...f, weather_temp: e.target.value }))}
-                placeholder="e.g. 29°C"
+                placeholder="e.g. 29"
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
               />
             </div>

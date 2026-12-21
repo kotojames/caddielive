@@ -540,7 +540,7 @@ export default function Leaderboard() {
               <div className="flex items-center gap-2 shrink-0">
                 {tournament.weather_temp && (
                   <span className="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-medium">
-                    {tournament.weather_temp} {tournament.weather_condition || ''}
+                    {tournament.weather_temp}°C {tournament.weather_condition || ''}
                   </span>
                 )}
                 <span
