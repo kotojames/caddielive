@@ -470,7 +470,9 @@ function computeLeaderboard(tournamentId) {
 app.post('/api/auth/login', (req, res) => {
   const { username, password } = req.body || {};
   const cleanUser = String(username || '').trim().toLowerCase();
-  if ((cleanUser === 'admin' || cleanUser === ADMIN_USERNAME.toLowerCase()) && (password === ADMIN_PASSWORD || password === 'longegolf2026')) {
+  const validUsername = cleanUser === 'admin' || cleanUser === ADMIN_USERNAME.toLowerCase();
+  const validPassword = password === 'longegolf2026' || password === ADMIN_PASSWORD;
+  if (validUsername && validPassword) {
     const token = signToken({ role: 'admin', username: ADMIN_USERNAME, iat: Date.now(), exp: Date.now() + 7 * 24 * 3600 * 1000 });
     return res.json({ token, role: 'admin', username: ADMIN_USERNAME });
   }
