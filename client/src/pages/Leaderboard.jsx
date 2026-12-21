@@ -556,20 +556,30 @@ export default function Leaderboard() {
 
             {/* Sponsor Strip */}
             {displaySponsors.length > 0 && (
-              <div className="mt-4 pt-3 border-t-[3px] border-solid border-white flex items-center gap-3 overflow-hidden">
-                <span className="text-[10px] uppercase tracking-widest text-gray-400 shrink-0">Lead Sponsor</span>
-                <div className="min-w-0 flex-1 overflow-hidden">
-                  <div className="flex w-full items-center gap-5 pr-5">
-                    {displaySponsors.map((sp, i) => (
-                      <div
-                        key={`${sp.name || sp}-${i}`}
-                        className="sponsor-logo-card h-14 px-3 rounded-lg bg-white border-[3px] border-solid border-white text-xs font-medium text-gray-700 shrink-0 flex items-center gap-2 shadow-[0_0_0_2px_rgba(255,255,255,.95),0_6px_18px_rgba(31,41,55,.18)]"
-                      >
-                        {sp.logoUrl && <img src={sp.logoUrl} alt={sp.name} className={sp.lead ? 'h-12 w-auto max-w-[180px] object-contain' : 'h-5 w-auto'} />}
-                        {sp.lead ? null : <span>{typeof sp === 'string' ? sp : sp.name}</span>}
-                      </div>
-                    ))}
-                  </div>
+              <div className="mt-4 pt-4 border-t border-gray-100">
+                <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-3">Sponsors</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  {displaySponsors.map((sp, i) => (
+                    <div
+                      key={`${sp.name || sp}-${i}`}
+                      className={`flex items-center justify-center gap-2 rounded-xl border bg-white px-4 shadow-sm
+                        ${sp.lead
+                          ? 'h-16 border-2 border-gray-300 px-5'
+                          : 'h-11 border border-gray-200 px-3'
+                        }`}
+                    >
+                      {sp.logoUrl
+                        ? <img
+                            src={sp.logoUrl}
+                            alt={sp.name}
+                            className={sp.lead ? 'h-10 w-auto max-w-[160px] object-contain' : 'h-6 w-auto max-w-[80px] object-contain'}
+                          />
+                        : <span className={`font-medium text-gray-700 ${sp.lead ? 'text-sm' : 'text-xs'}`}>
+                            {typeof sp === 'string' ? sp : sp.name}
+                          </span>
+                      }
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
