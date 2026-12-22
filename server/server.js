@@ -631,6 +631,38 @@ app.post('/api/tournaments', requireAuth, async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+app.post('/api/tournaments/:id/rounds', requireAuth, async (req, res) => {
+  try {
+    const tournament = await dbGet('SELECT * FROM tournaments WHERE id = ?', [req.params.id]);
+    if (!tournament) return res.status(404).json({ error: 'Not found' });
+    const hpr = Number(tournament.holes_per_round) || (Number(tournament.holes) === 9 ? 9 : 18);
+    const currentRounds = Number(tournament.rounds) || Math.max(1, Math.ceil((Number(tournament.holes) || hpr) / hpr));
+    if (currentRounds >= 4) return res.status(400).json({ error: 'Cannot add more than 4 rounds' });
+    const newRounds = Math.min(4, currentRounds + 1);
+    const oldHoles = Number(tournament.holes) || currentRounds * hpr;
+    const newHoles = newRounds * hpr;
+    await dbRun('UPDATE tournaments SET rounds = ?, holes = ? WHERE id = ?', [newRounds, newHoles, req.params.id]);
+
+    const bodyPars = Array.isArray(req.body?.pars) ? req.body.pars : null;
+    for (let hole = oldHoles + 1; hole <= newHoles; hole++) {
+      const offset = hole - oldHoles - 1;
+      const supplied = bodyPars ? bodyPars[offset] : undefined;
+      const par = supplied !== undefined && supplied !== null ? (Number(supplied) || 4) : DEFAULT_PARS_18[(hole - 1) % 18];
+      await dbRun('INSERT OR REPLACE INTO pars (tournament_id, hole, par) VALUES (?, ?, ?)', [req.params.id, hole, par]);
+    }
+
+    const parRows = await dbAll('SELECT par FROM pars WHERE tournament_id = ?', [req.params.id]);
+    const parTotal = parRows.reduce((sum, r) => sum + Number(r.par), 0);
+    await dbRun('UPDATE tournaments SET par_total = ? WHERE id = ?', [parTotal, req.params.id]);
+
+    const updated = formatTournamentRow(await dbGet('SELECT * FROM tournaments WHERE id = ?', [req.params.id]));
+    const leaderboard = await computeLeaderboard(req.params.id);
+    io.emit('tournament_update', { tournament: updated });
+    io.emit('score_update', { tournamentId: Number(req.params.id), leaderboard });
+    res.status(201).json(updated);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 app.get('/api/tournaments/:id', async (req, res) => {
   try {
     const raw = await dbGet('SELECT * FROM tournaments WHERE id = ?', [req.params.id]);

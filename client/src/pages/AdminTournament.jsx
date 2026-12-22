@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api, {
+  addTournamentRound,
   applyTournamentCut,
   batchScores,
   getTournamentAudit,
@@ -200,6 +201,21 @@ export default function AdminTournament() {
       await refreshTournament();
     } catch (err) {
       alert(err.response?.data?.error || err.message || 'Could not update player status');
+    }
+  }
+
+  async function handleAddRound() {
+    const nextRound = (Number(tournament.rounds) || 1) + 1;
+    const hpr = Number(tournament.holes_per_round) || (Number(tournament.holes) === 9 ? 9 : 18);
+    const first = (nextRound - 1) * hpr + 1;
+    const last = nextRound * hpr;
+    if (!confirm(`Add Round ${nextRound}? This will add holes ${first}-${last} to the tournament (Back 9 course pars by default).`)) return;
+    try {
+      await addTournamentRound(id);
+      await refreshTournament();
+      setDrawNotice(`Round ${nextRound} added — holes ${first}-${last} are now open for scoring.`);
+    } catch (err) {
+      alert(err.response?.data?.error || err.message || 'Could not add round');
     }
   }
 
@@ -511,7 +527,7 @@ export default function AdminTournament() {
           </Link>
           <h1 className="text-2xl font-semibold text-gray-900 mt-1">{tournament.name}</h1>
           <p className="text-sm text-gray-500">
-            {tournament.date} · {tournament.holes} holes · {tournament.format}
+            {tournament.date} · {tournament.rounds || 1} round(s) · {tournament.holes} holes · {tournament.format}
           </p>
           {tournament.cut_score != null && (
             <span className="mt-1 inline-block text-[11px] px-2 py-0.5 rounded-full bg-red-50 text-red-700 font-medium border border-red-100">
@@ -543,6 +559,16 @@ export default function AdminTournament() {
           >
             Marker View
           </Link>
+          {tournament.status === 'active' && (tournament.rounds || 1) < 4 && (
+            <button
+              type="button"
+              onClick={handleAddRound}
+              className="text-xs px-3 py-2 rounded-xl font-medium text-white"
+              style={{ backgroundColor: '#2d9ea3' }}
+            >
+              Add Round
+            </button>
+          )}
           <Link to={`/leaderboard/${id}`} className="text-sm font-medium hover:underline ml-1" style={{ color: '#2d9ea3' }}>
             View Leaderboard →
           </Link>
