@@ -1,0 +1,29 @@
+{
+  "project_type": "Node.js/Express + Socket.io server (single file, CommonJS, libsql/Turso HTTP client) + Vite/React/Tailwind client; two separate npm packages in one repo",
+  "language": "JavaScript (server CommonJS require; client ESM/JSX with hooks)",
+  "build_system": "Vite 5 build for client; plain node for server (no build, no bundler). Root package.json only has convenience scripts. Client Tailwind 3 via PostCSS.",
+  "test_framework": "None anywhere in the repo. Verification = client build exits 0 + node --check on server.js + local server boot + PowerShell Invoke-RestMethod route smoke tests.",
+  "build_command": "Set-Location c:/Users/HACK/Desktop/LONGE-LIVE/client; npm run build",
+  "test_command": "node --check c:/Users/HACK/Desktop/LONGE-LIVE/server/server.js; then the client build above",
+  "verification_instructions": "1) Build client (command above) — exit 0. 2) Free port 3001: Get-NetTCPConnection -LocalPort 3001 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }. 3) Start server in background from server/ (node server.js, redirect stdout/stderr to throwaway logs), wait ~4s, expect log lines 'Database ready' and 'LongeGolf server running on http://localhost:3001'. 4) Login POST /api/auth/login with ADMIN_USERNAME/ADMIN_PASSWORD read from server/.env (never print them) -> token; $h = @{ Authorization = \"Bearer $token\" }. 5) Create throwaway tournament ZZ admin-smoke (rounds 1, holesPerRound 9) and run route assertions against it only — .env points at the LIVE Turso DB. 6) DELETE the smoke tournament afterwards. Full ordered procedure is in .agents/tasks/task-admin-enhancements/plan.md item 5.",
+  "snapshot_or_generated_files": "client/dist is rebuilt by the build but gitignored; server/srv-out.log and srv-err.log are throwaway and must be deleted before committing. Nothing else is generated.",
+  "environment_constraints": "Windows PowerShell — use ';' between commands, NEVER '&&'. Use absolute paths (relative paths resolve against the parent workspace, not this repo). Never print or commit server/.env values. Server must run from server/ so dotenv and the golf.db fallback resolve. Do not use ESM syntax in server/server.js. Do not push with --force. Kill the background server process when done testing.",
+  "contribution_requirements": "No AGENTS.md/CONTRIBUTING.md/.kiro steering exist. README documents npm run install:all / server / client / build. Conventions from code: requireAuth on every mutating route; dbGet/dbAll/dbRun helpers only (no raw db calls except initDb batch); io.emit('score_update'|'tournament_update') after mutations; formatTournamentRow for tournament payloads; client mutations via helpers exported from client/src/api.js (axios instance with Bearer interceptor); Tailwind utility classes and inline style={{ backgroundColor: '#2d9ea3' }} accents.",
+  "key_patterns": "Server schema/migrations live in initDb(): CREATE TABLE statements batched, then a migrations array of ALTER TABLE ADD COLUMN run through safeExec with duplicate-column errors swallowed — every new column must be added in BOTH places. Leaderboard math is centralized in computeLeaderboard(id) (returns rows incl. playerStatus, posDisplay, thru, toPar, points, netStrokes, roundsSummary, scores[].shotsReceived/netStrokes); reuse it instead of re-querying. Hole numbering: round r of a holes_per_round=hpr tournament spans holes (r-1)*hpr+1 .. r*hpr; par/SI defaults resolve via DEFAULT_PARS_18[(hole-1)%18], so holes 10-18 map to Back-9 pars/SI. Upsert pattern: INSERT OR REPLACE INTO pars (tournament_id, hole, par). Client: AdminTournament loads GET /api/tournaments/:id (players rows spread from players p.* so they carry is_locked/handicap/player_status/scorecard_locked, plus pars and leaderboard) and GET /api/players; call refreshTournament() after every mutation. Locked-player scoring is blocked in validateScoreAccess when players.is_locked OR tournament_players.scorecard_locked; admins bypass it. getShotsReceived exists in BOTH server/server.js and client/src/utils/golf.js and must be changed in both; net strokes are always strokes - shotsReceived (Math.max(1, ...)), so negative shotsReceived implements plus-handicap shot-giving.",
+  "relevant_files": [
+    "server/server.js",
+    "client/src/api.js",
+    "client/src/utils/golf.js",
+    "client/src/pages/AdminTournament.jsx",
+    "client/src/pages/AdminDashboard.jsx",
+    "client/src/pages/Leaderboard.jsx",
+    "client/src/pages/Scorecard.jsx",
+    "client/src/pages/MarkerScoring.jsx",
+    "client/src/pages/NewTournament.jsx",
+    "client/src/App.jsx",
+    ".agents/tasks/task-admin-enhancements/plan.md",
+    ".agents/tasks/fix-disappearing-data/plan.md",
+    ".agents/tasks/fix-disappearing-data/review.json"
+  ],
+  "directory_structure": "Repo root has convenience package.json, README.md, render.yaml. server/ — server.js (all routes, schema, socket.io), .env (Turso creds, gitignored), golf.db (local fallback, gitignored). client/ — Vite app; src/api.js (axios singleton + route helpers), src/utils/golf.js (COURSE front9/back9, DEFAULT_PARS_18/9, handicap/net helpers), src/pages/ (Home, Leaderboard, Scorecard, MarkerScoring, AdminLogin, AdminDashboard, AdminTournament, NewTournament), src/components/ (Spinner, ErrorBanner, ScoreBadge, CountryFlag, LoginBackdrop). client/dist is the built output served by the server in production. .agents/tasks/ holds planning artifacts per task."
+}

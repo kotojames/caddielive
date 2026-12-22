@@ -1,0 +1,7 @@
+{
+  "task_id": "task-admin-enhancements",
+  "task_description": "Four admin features for the LongeGolf live-score system: one-click player unlock on AdminTournament (clears both players.is_locked and tournament_players.scorecard_locked), a tournament cut system (cut_score column, PATCH /api/tournaments/:id/cut marking players MC, per-player status route, Set Cut admin UI), plus-handicap support (store negatives, display +N, negative shotsReceived so plus players give shots), and adding a round to an existing tournament (POST /api/tournaments/:id/rounds plus Add Round admin button).",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

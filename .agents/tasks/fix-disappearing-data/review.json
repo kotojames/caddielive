@@ -1,0 +1,9 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Silent handicap validation no-op: an invalid or out-of-range value in the quick-edit input is ignored with no feedback; add a disabled save state or an error hint.",
+    "Full-row overwrite on handicap-only save: handleQuickHcpSave re-sends name, gender, and country from the client's stale copy of the row, so a concurrent edit to those fields can be lost; prefer sending only the changed field.",
+    "Unreferenced score.png at repo root: the front-9 scorecard reference image is not referenced by any code and is not served by the client build (it sits outside client/public); move it or mark it as design-only reference material."
+  ],
+  "reviewDoc": "c:\\Users\\HACK\\Desktop\\LONGE-LIVE/.agents/tasks/fix-disappearing-data/review.md"
+}
