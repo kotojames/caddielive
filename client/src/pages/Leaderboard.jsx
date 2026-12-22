@@ -445,11 +445,9 @@ export default function Leaderboard() {
   const rounds = tournament?.rounds || 1;
 
   const configuredSponsors = tournament?.sponsors || [];
-  const additionalSponsors = configuredSponsors.filter(sp => {
-    const name = typeof sp === 'string' ? sp : sp?.name;
-    return String(name || '').trim().toLowerCase() !== 'hisense';
-  });
-  const displaySponsors = [{ name: 'Hisense', logoUrl: '/hisense.jpg', lead: true }, ...additionalSponsors];
+  const displaySponsors = configuredSponsors
+    .filter(Boolean)
+    .map(sp => typeof sp === 'string' ? { name: sp } : sp);
 
   // Filter rows
   const filteredRows = leaderboard
@@ -716,11 +714,6 @@ export default function Leaderboard() {
         return (
           <div className="leaderboard-white relative rounded-b-2xl shadow-lg border-2 border-solid border-white overflow-hidden bg-white">
             <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-              <img
-                src="/jingle-tournamen.png"
-                alt=""
-                className="h-full w-full scale-[1.05] object-cover object-center blur-[3px] brightness-[1.08]"
-              />
               <div className="absolute inset-0 bg-white/72" />
             </div>
             <div className="relative z-10 overflow-x-auto">

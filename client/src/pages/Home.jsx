@@ -54,7 +54,7 @@ function TournamentCard({ t }) {
       {isLive && (
         <>
           <img
-            src="/jingle-tournamen.png"
+            src="/c1.png"
             alt=""
             aria-hidden="true"
             className="absolute inset-0 h-full w-full scale-[1.06] object-cover object-[center_52%] blur-[5px] brightness-[0.72]"
@@ -126,14 +126,6 @@ function TournamentCard({ t }) {
             >
               {isLive ? 'View Live Board →' : 'View Results →'}
             </Link>
-
-            {isLive && (
-              <img
-                src="/hisense.jpg"
-                alt="Hisense"
-                className="h-9 w-auto max-w-[120px] object-contain rounded-md bg-white px-2 py-1 shrink-0"
-              />
-            )}
           </div>
         </div>
       </div>
@@ -224,7 +216,7 @@ export default function Home() {
         style={{ background: '#062829' }}
       >
         <img
-          src="/jingle-tournamen.png"
+          src="/c1.png"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 h-full w-full scale-[1.05] object-cover object-center blur-[4px] brightness-[0.88]"
@@ -240,12 +232,8 @@ export default function Home() {
              Live Scoring Portal
           </p>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-[0.1em] uppercase text-white">
-      
+            Tournament Live Scoring
           </h1>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[0.1em] uppercase text-white">
-          CADDIES  OPEN
-          </h1>
-
           <p className="text-xs sm:text-sm font-normal tracking-[0.18em] uppercase text-white/90 mt-1">
            MaryLouise Simkins Memorial Golf Club · Namulonge
           </p>

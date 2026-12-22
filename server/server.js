@@ -6,7 +6,8 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
-const { createClient } = require('@libsql/client');
+const { createClient: createHttpClient } = require('@libsql/client/http');
+const { createClient: createFileClient } = require('@libsql/client');
 
 const app = express();
 const server = http.createServer(app);
@@ -24,15 +25,11 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'longegolf2026';
 const TOKEN_SECRET = process.env.TOKEN_SECRET || crypto.createHash('sha256').update(`longegolf:${ADMIN_USERNAME}:${ADMIN_PASSWORD}`).digest('hex');
 
 // ── Database ──────────────────────────────────────────────────────────────────
-// Use HTTP mode (not WebSocket) to avoid idle connection drops
-function getDb() {
-  return createClient(
-    process.env.TURSO_DATABASE_URL
-      ? { url: process.env.TURSO_DATABASE_URL.replace('libsql://', 'https://'), authToken: process.env.TURSO_AUTH_TOKEN }
-      : { url: `file:${path.join(__dirname, 'golf.db')}` }
-  );
-}
-const db = getDb();
+const db = createClient(
+  process.env.TURSO_DATABASE_URL
+    ? { url: process.env.TURSO_DATABASE_URL, authToken: process.env.TURSO_AUTH_TOKEN }
+    : { url: `file:${path.join(__dirname, 'golf.db')}` }
+);
 
 // Helper: single row
 async function dbGet(sql, args = []) {

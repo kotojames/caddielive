@@ -134,8 +134,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .leaderboard-page [class*="Lead Sponsor"],
-.leaderboard-page [class*="sponsor"],
-.leaderboard-page img[src*="hisense"] {
+.leaderboard-page [class*="sponsor"] {
   border: 3px solid #ffffff !important;
   box-shadow: 0 0 0 2px rgba(255,255,255,.95), 0 6px 18px rgba(31,41,55,.18);
 }
