@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api, {
+  applyTournamentCut,
   batchScores,
   getTournamentAudit,
   lockPlayer,
   lockTournament,
   patchTournament,
   patchTournamentPlayer,
-  saveTournamentDraw
+  saveTournamentDraw,
+  setTournamentPlayerStatus
 } from '../api';
 import Spinner from '../components/Spinner';
 import ErrorBanner from '../components/ErrorBanner';
@@ -109,6 +111,10 @@ export default function AdminTournament() {
   const [bulkAction, setBulkAction] = useState('');
   const [drawNotice, setDrawNotice] = useState('');
 
+  const [cutScore, setCutScore] = useState('');
+  const [cutFormat, setCutFormat] = useState('');
+  const [cutNotice, setCutNotice] = useState('');
+
   const [showAutoDraw, setShowAutoDraw] = useState(false);
   const [autoStartTime, setAutoStartTime] = useState('07:30');
   const [autoInterval, setAutoInterval] = useState(10);
@@ -159,6 +165,42 @@ export default function AdminTournament() {
     setTournament(tRes.data);
     setAudit(aRes.data || []);
     setWinnerSelections(tRes.data.winners || {});
+  }
+
+  // Seed the Set Cut panel inputs from the tournament's stored cut/format
+  useEffect(() => {
+    if (!tournament) return;
+    setCutScore(tournament.cut_score != null ? String(tournament.cut_score) : '');
+    setCutFormat(tournament.format === 'stableford' ? 'stableford' : 'stroke');
+  }, [tournament?.id, tournament?.cut_score, tournament?.format]);
+
+  async function handleApplyCut() {
+    const value = Number(cutScore);
+    if (cutScore === '' || !Number.isFinite(value)) {
+      alert('Enter a numeric cut score first.');
+      return;
+    }
+    const describe = cutFormat === 'stableford'
+      ? `at least ${value} Stableford points`
+      : `${value > 0 ? `+${value}` : value} to par or better`;
+    if (!confirm(`Apply cut at ${describe}? Players outside the cut line will be marked MC.`)) return;
+    setCutNotice('');
+    try {
+      const r = await applyTournamentCut(id, { cut_score: value, format: cutFormat });
+      await refreshTournament();
+      setCutNotice(`Cut applied — ${r.data.missed.length} player${r.data.missed.length === 1 ? '' : 's'} marked MC.`);
+    } catch (err) {
+      alert(err.response?.data?.error || err.message || 'Could not apply cut');
+    }
+  }
+
+  async function handleStatusChange(p, value) {
+    try {
+      await setTournamentPlayerStatus(id, p.id, value);
+      await refreshTournament();
+    } catch (err) {
+      alert(err.response?.data?.error || err.message || 'Could not update player status');
+    }
   }
 
   async function handleToggleScoringLock() {
@@ -471,6 +513,11 @@ export default function AdminTournament() {
           <p className="text-sm text-gray-500">
             {tournament.date} · {tournament.holes} holes · {tournament.format}
           </p>
+          {tournament.cut_score != null && (
+            <span className="mt-1 inline-block text-[11px] px-2 py-0.5 rounded-full bg-red-50 text-red-700 font-medium border border-red-100">
+              Cut: {tournament.cut_score}
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -500,6 +547,55 @@ export default function AdminTournament() {
             View Leaderboard →
           </Link>
         </div>
+      </div>
+
+      {/* Set Cut panel */}
+      <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-white/70 shadow-sm p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-semibold text-gray-900">Set Cut</h2>
+            <p className="text-xs text-gray-500">
+              Applies the cut line and marks every scored player outside it as MC (missed cut). Players with no scores are never auto-marked.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-end gap-2.5">
+          <div>
+            <label className="block text-[10px] uppercase tracking-wider text-gray-500 mb-1">Cut Score</label>
+            <input
+              type="number"
+              step="1"
+              value={cutScore}
+              onChange={e => setCutScore(e.target.value)}
+              placeholder="e.g. 4"
+              className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white w-32"
+            />
+          </div>
+          <div>
+            <label className="block text-[10px] uppercase tracking-wider text-gray-500 mb-1">Format</label>
+            <select
+              value={cutFormat}
+              onChange={e => setCutFormat(e.target.value)}
+              className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white"
+            >
+              <option value="stroke">{`To Par: at ${cutScore || 0} or better`}</option>
+              <option value="stableford">{`Stableford: at least ${cutScore || 0} pts`}</option>
+            </select>
+          </div>
+          <button
+            type="button"
+            onClick={handleApplyCut}
+            className="text-white px-4 py-2 rounded-xl text-xs font-semibold tracking-wide"
+            style={{ backgroundColor: '#2d9ea3' }}
+          >
+            Apply Cut
+          </button>
+        </div>
+        {cutNotice && (
+          <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium">
+            {cutNotice}
+          </div>
+        )}
       </div>
 
       {/* Add & manage players + Tournament Draw */}
@@ -984,7 +1080,7 @@ export default function AdminTournament() {
                         <td className="py-2 px-2">
                           <select
                             value={p.player_status || 'active'}
-                            onChange={e => updateEnrollment(p.id, { status: e.target.value })}
+                            onChange={e => handleStatusChange(p, e.target.value)}
                             className="border border-gray-200 rounded px-2 py-1"
                           >
                             <option value="active">Active</option>

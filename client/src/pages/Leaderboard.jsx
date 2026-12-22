@@ -65,6 +65,19 @@ function MoveCell({ change }) {
   );
 }
 
+function StatusBadge({ status }) {
+  const styles = {
+    MC: 'bg-red-100 text-red-700',
+    WD: 'bg-amber-100 text-amber-700',
+    DQ: 'bg-gray-200 text-gray-600',
+  };
+  return (
+    <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${styles[status] || styles.DQ}`}>
+      {status}
+    </span>
+  );
+}
+
 function InlinePlayerCard({ row, tournament, parMap, netMode, change }) {
   const [subTab, setSubTab] = useState('scorecard'); // scorecard | stats
   const holesPerRound = tournament.holes_per_round || (tournament.holes === 9 ? 9 : 18);
@@ -779,7 +792,7 @@ export default function Leaderboard() {
                           onClick={() => setExpandedPlayerId(expandedPlayerId === row.playerId ? null : row.playerId)}
                           className="border-b border-gray-100 text-gray-400 bg-gray-50/40 cursor-pointer hover:bg-gray-50"
                         >
-                          <td className="px-2.5 sm:px-3 py-2.5 font-medium text-xs sm:text-sm whitespace-nowrap">{row.playerStatus}</td>
+                          <td className="px-2.5 sm:px-3 py-2.5 font-medium text-xs sm:text-sm whitespace-nowrap"><StatusBadge status={row.playerStatus} /></td>
                           <td className="px-1.5 sm:px-2 py-2.5 text-center">-</td>
                           <td className="px-2.5 sm:px-3 py-2.5 text-xs sm:text-sm">
                             <div className="flex items-center gap-2">

@@ -38,6 +38,10 @@ export const lockPlayer = (id, is_locked) => api.patch(`/players/${id}/lock`, { 
 export const patchTournamentPlayer = (tournamentId, playerId, data) =>
   api.patch(`/tournaments/${tournamentId}/players/${playerId}`, data);
 
+export const applyTournamentCut = (id, data) => api.patch(`/tournaments/${id}/cut`, data);
+export const setTournamentPlayerStatus = (id, playerId, status) =>
+  api.patch(`/tournaments/${id}/players/${playerId}/status`, { status });
+
 export const saveTournamentDraw = (tournamentId, assignments) =>
   api.post(`/tournaments/${tournamentId}/draw`, { assignments });
 

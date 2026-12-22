@@ -69,6 +69,7 @@ async function initDb() {
       rounds INTEGER DEFAULT 1,
       format TEXT DEFAULT 'stroke',
       status TEXT DEFAULT 'active',
+      cut_score INTEGER,
       par_total INTEGER,
       location TEXT DEFAULT 'MaryLouise Simkins Memorial Golf Club',
       weather_temp TEXT,
@@ -167,6 +168,7 @@ async function initDb() {
     `ALTER TABLE tournaments ADD COLUMN marker_pin TEXT`,
     `ALTER TABLE tournaments ADD COLUMN scores_locked INTEGER DEFAULT 0`,
     `ALTER TABLE tournaments ADD COLUMN winners TEXT DEFAULT '{}'`,
+    `ALTER TABLE tournaments ADD COLUMN cut_score INTEGER`,
     `ALTER TABLE players ADD COLUMN gender TEXT DEFAULT 'male'`,
     `ALTER TABLE players ADD COLUMN country TEXT DEFAULT 'UG'`,
     `ALTER TABLE players ADD COLUMN club TEXT`,
@@ -659,6 +661,41 @@ app.patch('/api/tournaments/:id/status', requireAuth, async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+app.patch('/api/tournaments/:id/cut', requireAuth, async (req, res) => {
+  try {
+    const tournament = await dbGet('SELECT * FROM tournaments WHERE id = ?', [req.params.id]);
+    if (!tournament) return res.status(404).json({ error: 'Not found' });
+    const cutScore = Number(req.body?.cut_score);
+    if (!Number.isFinite(cutScore)) return res.status(400).json({ error: 'cut_score must be a finite number' });
+    const { format } = req.body || {};
+    const cutFormat = format === 'stableford' || format === 'stroke' ? format : (tournament.format === 'stableford' ? 'stableford' : 'stroke');
+    await dbRun('UPDATE tournaments SET cut_score = ? WHERE id = ?', [cutScore, req.params.id]);
+
+    const rows = await computeLeaderboard(req.params.id);
+    const statusMap = {};
+    (await dbAll('SELECT player_id, status FROM tournament_players WHERE tournament_id = ?', [req.params.id])).forEach(r => { statusMap[r.player_id] = r.status; });
+
+    const missed = [];
+    const toRestore = [];
+    rows.forEach(row => {
+      const st = statusMap[row.playerId] || 'active';
+      if (row.thru === 0) return; // never auto-mark players with no scores
+      const missedCut = cutFormat === 'stableford' ? Number(row.points) < cutScore : Number(row.toPar) > cutScore;
+      if (missedCut) {
+        if (st === 'active') missed.push(row);
+      } else if (st === 'MC') {
+        toRestore.push(row); // never touch WD/DQ rows when clearing
+      }
+    });
+    for (const row of missed) await dbRun(`UPDATE tournament_players SET status = 'MC' WHERE tournament_id = ? AND player_id = ?`, [req.params.id, row.playerId]);
+    for (const row of toRestore) await dbRun(`UPDATE tournament_players SET status = 'active' WHERE tournament_id = ? AND player_id = ?`, [req.params.id, row.playerId]);
+
+    const leaderboard = await computeLeaderboard(req.params.id);
+    io.emit('score_update', { tournamentId: Number(req.params.id), leaderboard });
+    res.json({ ok: true, cut_score: cutScore, missed: missed.map(r => r.name), leaderboard });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 app.patch('/api/tournaments/:id', requireAuth, async (req, res) => {
   try {
     const existing = await dbGet('SELECT * FROM tournaments WHERE id = ?', [req.params.id]);
@@ -759,6 +796,19 @@ app.post('/api/tournaments/:id/draw', requireAuth, async (req, res) => {
     }
     const leaderboard = await computeLeaderboard(tid);
     io.emit('score_update', { tournamentId: Number(tid), leaderboard });
+    res.json({ ok: true, leaderboard });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.patch('/api/tournaments/:id/players/:player_id/status', requireAuth, async (req, res) => {
+  try {
+    const { status } = req.body || {};
+    if (!['active', 'MC', 'WD', 'DQ'].includes(status)) return res.status(400).json({ error: 'Invalid status' });
+    const existing = await dbGet('SELECT * FROM tournament_players WHERE tournament_id = ? AND player_id = ?', [req.params.id, req.params.player_id]);
+    if (!existing) return res.status(404).json({ error: 'Player not enrolled' });
+    await dbRun('UPDATE tournament_players SET status = ? WHERE tournament_id = ? AND player_id = ?', [status, req.params.id, req.params.player_id]);
+    const leaderboard = await computeLeaderboard(req.params.id);
+    io.emit('score_update', { tournamentId: Number(req.params.id), leaderboard });
     res.json({ ok: true, leaderboard });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
