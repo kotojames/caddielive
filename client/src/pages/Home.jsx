@@ -208,47 +208,53 @@ export default function Home() {
     setExpandedMonths(prev => ({ ...prev, [key]: !prev[key] }));
   }
 
+  const featuredTournament = tournaments.find(t => t.status === 'active') || tournaments[0] || null;
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      {/* Prestigious Club Hero */}
+      {/* Tournament Hero */}
       <section
-        className="rounded-3xl px-5 py-8 sm:px-8 sm:py-10 text-center text-white relative overflow-hidden backdrop-blur-md border border-white/20 shadow-[0_14px_40px_rgba(10,40,40,0.28)]"
+        className="rounded-3xl px-5 py-8 sm:px-8 sm:py-10 text-center text-white relative overflow-hidden border border-white/20 shadow-[0_14px_40px_rgba(10,40,40,0.28)]"
         style={{ background: '#062829' }}
       >
         <img
           src="/c1.png"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full scale-[1.05] object-cover object-center blur-[4px] brightness-[0.88]"
+          alt="Crazy Golf Kwaacha tournament"
+          className="absolute inset-0 h-full w-full scale-[1.05] object-cover object-center blur-[2px] brightness-[0.72]"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#062829]/55 via-[#23777a]/35 to-[#062829]/55" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#062829]/75 via-[#23777a]/55 to-[#062829]/75" />
 
         <div className="relative z-10">
-          <div className="inline-block bg-white rounded-2xl px-4 py-3 mb-4 shadow-lg">
-            <img src="/logo.png" alt=" Golf Club" className="h-20 sm:h-24 w-auto mx-auto" />
+          <div className="inline-block bg-white rounded-2xl px-4 py-3 mb-5 shadow-lg">
+            <img src="/logo.png" alt="MaryLouise Golf Club" className="h-16 sm:h-20 w-auto mx-auto" />
           </div>
 
-          <p className="text-[11px] font-medium tracking-[0.24em] uppercase text-teal-100 mb-1">
-             Live Scoring Portal
+          <p className="text-[11px] font-medium tracking-[0.24em] uppercase text-teal-100 mb-2">
+            Live Scoring
           </p>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[0.1em] uppercase text-white">
-            Tournament Live Scoring
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[0.08em] uppercase text-white">
+            Crazy Golf Kwaacha
           </h1>
-          <p className="text-xs sm:text-sm font-normal tracking-[0.18em] uppercase text-white/90 mt-1">
-           MaryLouise Simkins Memorial Golf Club · Namulonge
-          </p>
 
-          {/* Compact stats bar */}
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:gap-3 max-w-lg mx-auto">
-            <div className="rounded-2xl bg-white/10 border border-white/15 px-3 py-2.5">
-              <div className="text-lg sm:text-xl font-semibold text-white">{tournaments.length}</div>
-              <div className="text-[10px] font-medium tracking-[0.14em] uppercase text-teal-100">Events</div>
-            </div>
-            <div className="rounded-2xl bg-white/10 border border-white/15 px-3 py-2.5">
-              <div className="text-lg sm:text-xl font-semibold text-white">Par 70</div>
-              <div className="text-[10px] font-medium tracking-[0.14em] uppercase text-teal-100">5,085 Yds</div>
-            </div>
+          <div className="mt-4 space-y-1">
+            <p className="text-sm sm:text-base font-medium text-white">
+              MaryLouise Simkins Memorial Golf Club
+            </p>
+            {featuredTournament?.date && (
+              <p className="text-xs sm:text-sm tracking-[0.12em] uppercase text-white/90">
+                {formatLongDate(featuredTournament.date)}
+              </p>
+            )}
           </div>
+
+          {featuredTournament && (
+            <Link
+              to={`/live/${featuredTournament.id}`}
+              className="inline-flex items-center justify-center mt-6 min-h-[46px] px-6 py-3 rounded-xl text-sm font-semibold tracking-[0.12em] uppercase bg-white text-[#062829] shadow-lg hover:bg-teal-50 transition-colors"
+            >
+              View Live Score →
+            </Link>
+          )}
         </div>
       </section>
 
