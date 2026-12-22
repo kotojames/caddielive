@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Bebas+Neue&family=Montserrat:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -229,4 +231,34 @@ h1, h2, h3, h4, h5, h6 {
 
 .holebyhole-table tbody tr:last-child td {
   border-bottom: 1.5px solid #94a3b8;
+}
+
+.poster-live {
+  font-family: 'Montserrat', sans-serif;
+}
+
+.poster-crazy {
+  font-family: 'Anton', 'Arial Black', sans-serif;
+  letter-spacing: 0.18em;
+}
+
+.poster-golf {
+  font-family: 'Alfa Slab One', Georgia, serif;
+  letter-spacing: -0.015em;
+}
+
+.poster-kwaacha {
+  font-family: 'Montserrat', sans-serif;
+  letter-spacing: 0.24em;
+  font-weight: 400;
+}
+
+.poster-date {
+  font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  letter-spacing: 0.12em;
+}
+
+.poster-course {
+  font-family: 'Montserrat', sans-serif;
+  letter-spacing: 0.16em;
 }

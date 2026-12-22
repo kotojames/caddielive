@@ -191,7 +191,7 @@ function InlinePlayerCard({ row, tournament, parMap, netMode, change }) {
       </div>
 
       {/* Summary card */}
-      <div className="bg-[#0b3a3c] rounded-2xl border border-[#2a6264] shadow-sm p-4 mb-4">
+      <div className="bg-gray-50 rounded-2xl border border-gray-200 shadow-sm p-4 mb-4">
         <div className="grid grid-cols-4 gap-2 text-center">
           <div>
             <div className="text-[10px] uppercase tracking-wider text-gray-400">POS</div>
@@ -517,65 +517,29 @@ export default function Leaderboard() {
       {tournament && (
         <div className="mb-5">
           {/* Top bar: club, title, weather */}
-          <div className="bg-white/100 backdrop-blur-md rounded-2xl border border-white/100 shadow-sm p-4 sm:p-5 mb-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 text-xs text-gray-500 mb-1 flex-wrap">
-                  <Link to="/" className="hover:underline shrink-0" style={{ color: '#2d9ea3' }}>← Tournaments</Link>
+          <div className="bg-white border border-gray-100 shadow-sm rounded-2xl px-4 py-3 sm:px-5 sm:py-4 mb-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h1 className="mt-1 text-lg sm:text-2xl font-semibold text-gray-900 truncate">
+                  {tournament.name}
+                </h1>
+                <p className="mt-1 text-[11px] sm:text-xs text-gray-500 flex flex-wrap gap-2">
+                  <span>{tournament.location || 'MaryLouise Simkins Memorial Golf Club'}</span>
                   <span>·</span>
-                  <span className="truncate">{tournament.location || 'MaryLouise Simkins Memorial Golf Club'}</span>
-                </div>
-                <h1 className="text-xl sm:text-3xl font-semibold text-gray-900 break-words">{tournament.name}</h1>
-                <p className="text-xs sm:text-sm text-gray-500 mt-1 flex flex-wrap items-center gap-2">
                   <span>{tournament.date}</span>
                   <span>·</span>
-                  <span className="capitalize">{tournament.format}</span>
-                  <span>·</span>
-                  <span>{rounds} round{rounds > 1 ? 's' : ''} ({tournament.holes} holes)</span>
+                  <span>{holesPerRound === 9 ? '9 Holes' : `${tournament.holes} Holes`}</span>
                 </p>
               </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <span
-                  className={`inline-block px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wider ${
-                    tournament.status === 'active' ? 'text-white' : 'bg-gray-100 text-gray-600'
-                  }`}
-                  style={tournament.status === 'active' ? { backgroundColor: '#2d9ea3' } : {}}
-                >
-                  {tournament.status === 'active' ? 'Live' : 'Completed'}
-                </span>
-              </div>
+              <span
+                className={`shrink-0 inline-block px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wider ${
+                  tournament.status === 'active' ? 'text-white' : 'bg-gray-100 text-gray-600'
+                }`}
+                style={tournament.status === 'active' ? { backgroundColor: '#25a52a' } : {}}
+              >
+                {tournament.status === 'active' ? 'Live' : 'Completed'}
+              </span>
             </div>
-
-            {/* Sponsor Strip */}
-            {displaySponsors.length > 0 && (
-              <div className="mt-4 pt-4 border-t border-gray-100">
-                <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-3">Sponsors</p>
-                <div className="flex flex-wrap items-center gap-3">
-                  {displaySponsors.map((sp, i) => (
-                    <div
-                      key={`${sp.name || sp}-${i}`}
-                      className={`flex items-center justify-center gap-2 rounded-xl border bg-white px-4 shadow-sm
-                        ${sp.lead
-                          ? 'h-16 border-2 border-gray-300 px-5'
-                          : 'h-11 border border-gray-200 px-3'
-                        }`}
-                    >
-                      {sp.logoUrl
-                        ? <img
-                            src={sp.logoUrl}
-                            alt={sp.name}
-                            className={sp.lead ? 'h-10 w-auto max-w-[160px] object-contain' : 'h-6 w-auto max-w-[80px] object-contain'}
-                          />
-                        : <span className={`font-medium text-gray-700 ${sp.lead ? 'text-sm' : 'text-xs'}`}>
-                            {typeof sp === 'string' ? sp : sp.name}
-                          </span>
-                      }
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Filter & Search Bar */}

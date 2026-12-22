@@ -14,27 +14,13 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-white/60 shadow-[0_4px_20px_rgba(10,40,40,0.08)]">
       <div className="container mx-auto px-4 py-2.5 flex items-center justify-between">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity min-w-0">
-          <img
-            src="/logo.png"
-            alt="MaryLouise Simkins Memorial Golf Club Namulonge"
-            className="h-12 sm:h-14 w-auto shrink-0"
-          />
-          <div className="hidden sm:block leading-tight">
-            <div
-              className="font-semibold text-sm tracking-widest uppercase"
-              style={{ color: '#1e8e92', letterSpacing: '0.14em' }}
-            >
-              MaryLouise Simkins Memorial
-            </div>
-            <div
-              className="font-normal text-xs tracking-widest uppercase"
-              style={{ color: '#2d9ea3', letterSpacing: '0.18em' }}
-            >
-              Golf Club · Namulonge
-            </div>
-          </div>
+        {/* Compact public title */}
+        <Link
+          to="/"
+          className="text-sm font-semibold tracking-[0.16em] uppercase hover:opacity-80 transition-opacity"
+          style={{ color: '#1e8e92' }}
+        >
+          Live Scoring
         </Link>
 
         {/* Desktop nav */}

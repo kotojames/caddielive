@@ -154,7 +154,7 @@ export default function Scorecard() {
         const scoreMap = {};
         playerScores.forEach(s => { scoreMap[s.hole] = s.strokes; });
         if (player?.gender === 'female') setTeeGender('ladies');
-        setData({ tournament, player, scoreMap });
+        setData({ tournament, player, scoreMap, allScores: sRes.data });
         setLoading(false);
       })
       .catch(() => {
@@ -201,6 +201,21 @@ export default function Scorecard() {
     : null;
 
   const toParTotal = playedHoles.length > 0 ? formatToPar(totalStrokes - playedPar) : '—';
+
+  if (holesPerRound === 9 && rounds === 1) {
+    return (
+      <>
+        <style>{printStyles}</style>
+        <div className="max-w-5xl mx-auto py-2">
+          <NineHoleScorecard
+            tournament={tournament}
+            player={player}
+            allScores={data.allScores || []}
+          />
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -398,5 +413,137 @@ export default function Scorecard() {
         </div>
       </div>
     </>
+  );
+}
+
+function NineHoleScorecard({ tournament, player, allScores }) {
+  const parMap = buildTournamentParMap(tournament);
+  const teeNames = ['Tee-1', 'Old Tee-4', 'Tee-8', 'Tee-3', 'Tee-5', 'Tee-7', 'Tee-6', 'Tee-4', 'Tee-3-ladies'];
+  const greenNames = ['Green-7', 'Green-4', 'Green-2', 'Green-1', 'Green-6', 'Green-5', 'Green-3', 'Green-8', 'Green-9'];
+  const displayedPlayers = [
+    player,
+    ...(tournament.players || []).filter(p => p.id !== player.id),
+  ].slice(0, 4);
+
+  while (displayedPlayers.length < 4) displayedPlayers.push(null);
+
+  return (
+    <div className="nine-hole-card mx-auto bg-white text-gray-950 overflow-hidden" style={{ width: '100%', maxWidth: '1080px' }}>
+      <div className="no-print flex justify-end mb-3">
+        <button
+          onClick={() => window.print()}
+          className="rounded-lg px-4 py-2 text-sm font-semibold text-white"
+          style={{ backgroundColor: '#16a34a' }}
+        >
+          Print Scorecard
+        </button>
+      </div>
+
+      <div className="relative flex items-end justify-between px-4 sm:px-7 pt-3 pb-2">
+        <div className="text-left leading-none">
+          <div className="poster-crazy text-[16px] sm:text-[24px] tracking-[0.28em]">CRAZY</div>
+          <div className="poster-golf text-[52px] sm:text-[76px] leading-[0.72] text-[#20a83a]">GOLF</div>
+          <div className="poster-kwaacha text-[18px] sm:text-[24px] mt-2 ml-24 sm:ml-32">KWAACHA</div>
+        </div>
+
+        <div className="hidden sm:flex absolute left-[38%] right-[26%] top-8 flex-col gap-6 text-green-700 poster-crazy text-xl">
+          {['P1', 'P2', 'P3', 'P4'].map((label, i) => (
+            <div key={label} className="flex items-center gap-3">
+              <b>{label}</b>
+              <span className="h-[3px] flex-1 bg-green-600" />
+            </div>
+          ))}
+        </div>
+
+        <div className="text-right poster-live text-[#0796aa] text-[8px] sm:text-[11px] leading-tight max-w-[190px]">
+          <div className="poster-golf text-[#129cc0] text-[20px] sm:text-[30px] leading-none mb-1">●</div>
+          <b className="block">MARYLOUISE<br />SIMKINS MEMORIAL</b>
+          <span>GOLF CLUB · NAMULONGE</span>
+        </div>
+      </div>
+
+      <div className="px-2 sm:px-6 pb-4">
+        <div className="poster-crazy text-[#07964f] text-center text-[18px] sm:text-[26px] tracking-[0.12em] mb-2">
+          SCORECARD
+        </div>
+
+        <table className="nine-hole-table w-full border-collapse border-[3px] border-black text-center text-xs sm:text-base">
+          <thead>
+            <tr>
+              <th className="bg-[#07964f] text-white border border-black w-[76px] sm:w-[96px] py-2">HOLE</th>
+              {Array.from({ length: 9 }, (_, i) => (
+                <th key={i} className="border border-black py-2 text-base sm:text-xl">{i + 1}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th className="bg-[#07964f] text-white border border-black py-3">TEE</th>
+              {teeNames.map((tee, i) => (
+                <td key={tee} className="bg-[#143c80] text-white border border-black px-1 py-3 sm:text-base">
+                  {tee}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th className="bg-[#07964f] text-white border border-black py-3">GREEN</th>
+              {greenNames.map(green => (
+                <td key={green} className="border border-black py-3 sm:text-base">{green}</td>
+              ))}
+            </tr>
+            <tr>
+              <th className="bg-[#07964f] text-white border border-black py-3">PAR</th>
+              {Array.from({ length: 9 }, (_, i) => {
+                const hole = i + 1;
+                return (
+                  <td key={hole} className="bg-[#07964f] text-white border border-black py-3 text-base sm:text-lg font-semibold">
+                    {parMap[hole] || [4, 3, 4, 4, 5, 3, 6, 4, 3][i]}
+                  </td>
+                );
+              })}
+            </tr>
+            {displayedPlayers.map((p, index) => (
+              <tr key={p?.id || `empty-${index}`}>
+                <th className="bg-[#07964f] text-white border border-black py-4 sm:text-lg">
+                  P{index + 1}
+                </th>
+                {Array.from({ length: 9 }, (_, i) => {
+                  const hole = i + 1;
+                  const stroke = p
+                    ? allScores.find(s => s.player_id === p.id && s.hole === hole)?.strokes
+                    : null;
+                  return (
+                    <td key={hole} className="border border-black h-10 sm:h-14 text-center font-semibold">
+                      {stroke || ''}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="grid grid-cols-4 gap-2 sm:gap-5 mt-4">
+          {displayedPlayers.map((p, index) => (
+            <div key={p?.id || `box-${index}`} className="border-[3px] border-[#07964f] grid grid-cols-[52px_1fr_1fr] min-h-[58px] text-left">
+              <div className="bg-[#07964f] text-white px-2 flex items-center font-bold">P{index + 1}</div>
+              <div className="border-l border-gray-300 px-1 py-1 text-[8px] sm:text-xs overflow-hidden">
+                {p?.name || ''}
+              </div>
+              <div />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <style>{`
+        @media print {
+          body { background: white !important; }
+          .nine-hole-card { max-width: none !important; width: 100% !important; }
+          .nine-hole-table { font-size: 12px; }
+          @page { size: landscape; margin: 8mm; }
+        }
+      `}</style>
+    </div>
   );
 }

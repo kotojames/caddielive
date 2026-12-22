@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import api from '../api';
 import Spinner from '../components/Spinner';
-import ErrorBanner from '../components/ErrorBanner';
 
 function FormatBadge({ format }) {
   if (format === 'stableford') {
@@ -53,13 +52,7 @@ function TournamentCard({ t }) {
     >
       {isLive && (
         <>
-          <img
-            src="/c1.png"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full scale-[1.06] object-cover object-[center_52%] blur-[5px] brightness-[0.72]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#062829]/55 via-[#23777a]/35 to-[#062829]/55" />
+          <div className="absolute inset-0 bg-[#062829]" />
         </>
       )}
 
@@ -136,39 +129,23 @@ function TournamentCard({ t }) {
 export default function Home() {
   const [tournaments, setTournaments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('all'); // all | active | completed
-  const [expandedMonths, setExpandedMonths] = useState({});
 
   useEffect(() => {
     api.get('/tournaments')
       .then(r => {
         setTournaments(r.data);
-        const initialOpen = {};
-        if (r.data.length > 0) {
-          initialOpen[getMonthKey(r.data[0].date)] = true;
-          r.data.forEach(t => {
-            if (t.status === 'active') initialOpen[getMonthKey(t.date)] = true;
-          });
-        }
-        setExpandedMonths(initialOpen);
         setLoading(false);
       })
       .catch(() => {
-        setError('Could not load tournaments.');
         setLoading(false);
       });
 
     const socket = io('/', { path: '/socket.io' });
     socket.on('tournament_created', ({ tournament }) => {
-      if (!tournament) return;
-      setTournaments(prev => [tournament, ...prev]);
-      setExpandedMonths(prev => ({ ...prev, [getMonthKey(tournament.date)]: true }));
+      if (tournament) setTournaments(prev => [tournament, ...prev]);
     });
     socket.on('tournament_update', ({ tournament }) => {
-      if (!tournament) return;
-      setTournaments(prev => prev.map(t => (t.id === tournament.id ? { ...t, ...tournament } : t)));
+      if (tournament) setTournaments(prev => prev.map(t => (t.id === tournament.id ? { ...t, ...tournament } : t)));
     });
     socket.on('tournament_deleted', ({ tournamentId }) => {
       setTournaments(prev => prev.filter(t => t.id !== tournamentId));
@@ -179,69 +156,41 @@ export default function Home() {
 
   if (loading) return <Spinner />;
 
-  const liveCount = tournaments.filter(t => t.status === 'active').length;
-  const doneCount = tournaments.filter(t => t.status === 'completed').length;
-
-  const filtered = tournaments.filter(t => {
-    const q = search.toLowerCase();
-    const matchSearch =
-      t.name.toLowerCase().includes(q) ||
-      (t.date || '').includes(search) ||
-      (t.format || '').toLowerCase().includes(q) ||
-      (t.location || '').toLowerCase().includes(q);
-    const matchFilter = filter === 'all' || t.status === filter;
-    return matchSearch && matchFilter;
-  });
-
-  const grouped = [];
-  const monthIndex = {};
-  filtered.forEach(t => {
-    const key = getMonthKey(t.date);
-    if (monthIndex[key] === undefined) {
-      monthIndex[key] = grouped.length;
-      grouped.push({ key, label: formatMonthHeading(key), items: [] });
-    }
-    grouped[monthIndex[key]].items.push(t);
-  });
-
-  function toggleMonth(key) {
-    setExpandedMonths(prev => ({ ...prev, [key]: !prev[key] }));
-  }
-
   const featuredTournament = tournaments.find(t => t.status === 'active') || tournaments[0] || null;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto w-full min-h-[100dvh] flex items-center justify-center py-2">
       {/* Tournament Hero */}
       <section
-        className="rounded-3xl px-5 py-8 sm:px-8 sm:py-10 text-center text-white relative overflow-hidden border border-white/20 shadow-[0_14px_40px_rgba(10,40,40,0.28)]"
-        style={{ background: '#062829' }}
+        className="w-full rounded-3xl px-5 py-3 sm:px-8 sm:py-4 text-center text-white relative overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(10,40,40,0.12)]"
+        style={{ background: '#ffffff' }}
       >
-        <img
-          src="/c1.png"
-          alt="Crazy Golf Kwaacha tournament"
-          className="absolute inset-0 h-full w-full scale-[1.05] object-cover object-center blur-[2px] brightness-[0.72]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#062829]/75 via-[#23777a]/55 to-[#062829]/75" />
-
         <div className="relative z-10">
           <div className="inline-block bg-white rounded-2xl px-4 py-3 mb-5 shadow-lg">
-            <img src="/logo.png" alt="MaryLouise Golf Club" className="h-16 sm:h-20 w-auto mx-auto" />
+            <img src="/logo.png" alt="MaryLouise Golf Club" className="h-12 sm:h-14 w-auto mx-auto" />
           </div>
 
-          <p className="text-[11px] font-medium tracking-[0.24em] uppercase text-teal-100 mb-2">
+          <p className="poster-live text-[11px] font-medium tracking-[0.24em] uppercase text-[#23777a] mb-2">
             Live Scoring
           </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[0.08em] uppercase text-white">
-            Crazy Golf Kwaacha
-          </h1>
+          <div className="text-[#062829]">
+            <div className="poster-crazy text-2xl sm:text-3xl leading-none">
+              CRAZY
+            </div>
+            <h1 className="poster-golf text-5xl sm:text-6xl leading-[0.82] text-[#25a52a]">
+              GOLF
+            </h1>
+            <div className="poster-kwaacha mt-3 text-2xl sm:text-4xl leading-none">
+              KWAACHA
+            </div>
+          </div>
 
-          <div className="mt-4 space-y-1">
-            <p className="text-sm sm:text-base font-medium text-white">
+          <div className="mt-5 space-y-1">
+            <p className="poster-course text-sm sm:text-base font-semibold text-[#062829] uppercase">
               MaryLouise Simkins Memorial Golf Club
             </p>
             {featuredTournament?.date && (
-              <p className="text-xs sm:text-sm tracking-[0.12em] uppercase text-white/90">
+              <p className="poster-date text-lg sm:text-xl text-[#062829] uppercase">
                 {formatLongDate(featuredTournament.date)}
               </p>
             )}
@@ -250,134 +199,15 @@ export default function Home() {
           {featuredTournament && (
             <Link
               to={`/live/${featuredTournament.id}`}
-              className="inline-flex items-center justify-center mt-6 min-h-[46px] px-6 py-3 rounded-xl text-sm font-semibold tracking-[0.12em] uppercase bg-white text-[#062829] shadow-lg hover:bg-teal-50 transition-colors"
+              aria-label="Open live score leaderboard"
+              className="inline-flex items-center justify-center mt-5 min-h-[46px] px-6 py-3 rounded-xl text-sm font-semibold tracking-[0.12em] uppercase text-white shadow-lg transition-all hover:scale-[1.02]"
+              style={{ backgroundColor: '#25a52a' }}
             >
-              View Live Score →
+              Live Score Leaderboard →
             </Link>
           )}
         </div>
       </section>
-
-      <ErrorBanner message={error} />
-
-      {/* Search + filter bar */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <input
-            type="text"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search tournaments by name, date or format…"
-            className="w-full min-h-[44px] pl-4 pr-9 py-2.5 border border-white/70 rounded-2xl text-sm font-normal focus:outline-none focus:ring-2 bg-white/90 backdrop-blur-md shadow-sm"
-            style={{ '--tw-ring-color': '#23727a' }}
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center text-gray-400 hover:text-gray-600 text-lg"
-            >
-              ×
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 w-full sm:w-auto rounded-2xl border border-white/100 overflow-hidden bg-white/50 backdrop-blur-md shadow-sm shrink-0">
-          {[
-            ['all', `All (${tournaments.length})`],
-            ['completed', `Done (${doneCount})`],
-          ].map(([val, label]) => (
-            <button
-              key={val}
-              type="button"
-              onClick={() => setFilter(val)}
-              className="min-h-[44px] px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium tracking-wide transition-colors whitespace-nowrap"
-              style={
-                filter === val
-                  ? { backgroundColor: '#2d9ea3', color: 'white' }
-                  : { color: '#4b5563' }
-              }
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {search && (
-        <p className="inline-block px-3 py-1 rounded-full bg-white/90 backdrop-blur-md border border-white/70 shadow-sm text-xs font-medium text-gray-700">
-          {filtered.length === 0
-            ? `No tournaments match "${search}"`
-            : `${filtered.length} tournament${filtered.length !== 1 ? 's' : ''} found`}
-        </p>
-      )}
-
-      {/* Month-grouped collapsible accordions */}
-      <div className="space-y-5">
-        {grouped.map(group => {
-          const isOpen = Boolean(search) || Boolean(expandedMonths[group.key]);
-          const hasLive = group.items.some(t => t.status === 'active');
-          return (
-            <section key={group.key}>
-              <button
-                type="button"
-                onClick={() => toggleMonth(group.key)}
-                className="w-full min-h-[44px] flex items-center justify-between px-4 py-2.5 rounded-2xl bg-white/90 backdrop-blur-md border border-white/70 shadow-sm hover:bg-white/95 transition-colors text-left group"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className="w-1 h-7 rounded-full shrink-0 transition-colors"
-                    
-                  />
-                  <span
-                    className={`text-base sm:text-lg  tracking-[0.12em] truncate ${
-                      isOpen ? 'text-gray-900' : 'text-gray-500 group-hover:text-gray-700'
-                    }`}
-                  >
-                    {group.label}
-                  </span>
-                  {hasLive && (
-                    <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                  )}
-                </div>
-                <div className="flex items-center gap-2 text-[11px] font-medium text-gray-500 tracking-wider shrink-0 ml-2">
-                  <span>{group.items.length} EVENT{group.items.length !== 1 ? 'S' : ''}</span>
-                  <span>{isOpen ? '▴' : '▾'}</span>
-                </div>
-              </button>
-
-              {isOpen && (
-                <div className="space-y-3 mt-2">
-                  {group.items.map(t => (
-                    <TournamentCard key={t.id} t={t} />
-                  ))}
-                </div>
-              )}
-            </section>
-          );
-        })}
-      </div>
-
-      {/* Empty state */}
-      {!error && filtered.length === 0 && !search && (
-        <div className="bg-white/50 backdrop-blur-md rounded-3xl border border-white/70 text-center py-14 px-6 text-gray-500 shadow-sm">
-          <img src="/logo.png" alt="" className="h-16 w-auto mx-auto mb-4 opacity-40" />
-          <p className="text-lg font-normal text-gray-700">No tournaments yet.</p>
-        </div>
-      )}
-
-      <footer className=" border-gray-200 pt-4 pb-4 text-center">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <img src="/logo.png" alt="MaryLouise Simkins Memorial Golf Club" className="h-12 w-auto opacity-100" />
-        </div>
-        <p className="text-xs text-gray-100 font-light tracking-wider uppercase">
-          MaryLouise Simkins Memorial Golf Club · Namulonge
-        </p>
-      </footer>
     </div>
-
-    
   );
-
-  
 }

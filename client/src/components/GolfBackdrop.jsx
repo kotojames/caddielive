@@ -10,12 +10,7 @@ export default function GolfBackdrop() {
         aria-hidden="true"
         className="fixed inset-0 -z-10 pointer-events-none overflow-hidden bg-white no-print print:hidden"
       >
-        <img
-          src="/c1.png"
-          alt=""
-          className="h-full w-full scale-[1.05] object-cover blur-[5px] brightness-[1.08]"
-        />
-        <div className="absolute inset-0 bg-white/65 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-white" />
       </div>
     );
   }

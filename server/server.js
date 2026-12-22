@@ -7,7 +7,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
 const { createClient: createHttpClient } = require('@libsql/client/http');
-const { createClient: createFileClient } = require('@libsql/client');
+const { createClient } = require('@libsql/client');
 
 const app = express();
 const server = http.createServer(app);

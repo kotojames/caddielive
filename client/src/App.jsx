@@ -10,15 +10,12 @@ import AdminTournament from './pages/AdminTournament';
 import NewTournament from './pages/NewTournament';
 import AdminRoute from './components/AdminRoute';
 import GolfBackdrop from './components/GolfBackdrop';
-import Header from './components/Header';
-import MobileNav from './components/MobileNav';
 
 export default function App() {
   return (
     <BrowserRouter>
       <GolfBackdrop />
-      <Header />
-      <main className="container mx-auto w-full px-3 sm:px-4 py-3 sm:py-5 pb-[calc(1rem+env(safe-area-inset-bottom))] min-w-0">
+      <main className="container mx-auto w-full px-3 sm:px-4 py-0 min-w-0">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/leaderboard/:id" element={<Leaderboard />} />
@@ -32,7 +29,6 @@ export default function App() {
           <Route path="/live/:id" element={<Leaderboard />} />
         </Routes>
       </main>
-      <MobileNav />
     </BrowserRouter>
   );
 }
