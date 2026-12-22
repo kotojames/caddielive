@@ -105,17 +105,6 @@ function InlinePlayerCard({ row, tournament, parMap, netMode, change }) {
                 {template.reduce((s, h) => s + (parMap[h.hole] || h.par), 0)}
               </td>
             </tr>
-            {/* Yards */}
-            <tr className="border-b border-gray-200 text-gray-400">
-              <td className="py-1.5 px-2 text-left font-medium">YARDS</td>
-              {template.map(h => {
-                const y = row.gender === 'female' ? h.yards_ladies : h.yards_men;
-                return <td key={h.hole} className="py-1.5 px-1">{y}</td>;
-              })}
-              <td className="py-1.5 px-2 font-semibold text-gray-500">
-                {template.reduce((s, h) => s + (row.gender === 'female' ? h.yards_ladies : h.yards_men), 0)}
-              </td>
-            </tr>
             {/* Stacked Rounds */}
             {Array.from({ length: rounds }, (_, rIdx) => {
               const rOffset = rIdx * holesPerRound;

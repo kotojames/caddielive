@@ -17,10 +17,6 @@ function NineHoleParBlock({ holesSlice, startIndex, pars, onChange }) {
           {holesSlice.map(h => <div key={h.hole}>{h.hole}</div>)}
         </div>
         <div className="grid grid-cols-10 gap-1 mb-1 text-center text-xs text-gray-300">
-          <div className="text-left pl-1">Yds</div>
-          {holesSlice.map(h => <div key={h.hole}>{h.yards_men}</div>)}
-        </div>
-        <div className="grid grid-cols-10 gap-1 mb-1 text-center text-xs text-gray-300">
           <div className="text-left pl-1">S.I.</div>
           {holesSlice.map(h => <div key={h.hole}>{h.si}</div>)}
         </div>

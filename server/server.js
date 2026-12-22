@@ -7,7 +7,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
 const { createClient: createHttpClient } = require('@libsql/client/http');
-const { createClient } = require('@libsql/client');
+const { createClient: createFileClient } = require('@libsql/client');
 
 const app = express();
 const server = http.createServer(app);
@@ -25,11 +25,9 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'longegolf2026';
 const TOKEN_SECRET = process.env.TOKEN_SECRET || crypto.createHash('sha256').update(`longegolf:${ADMIN_USERNAME}:${ADMIN_PASSWORD}`).digest('hex');
 
 // ── Database ──────────────────────────────────────────────────────────────────
-const db = createClient(
-  process.env.TURSO_DATABASE_URL
-    ? { url: process.env.TURSO_DATABASE_URL, authToken: process.env.TURSO_AUTH_TOKEN }
-    : { url: `file:${path.join(__dirname, 'golf.db')}` }
-);
+const db = process.env.TURSO_DATABASE_URL
+  ? createHttpClient({ url: process.env.TURSO_DATABASE_URL, authToken: process.env.TURSO_AUTH_TOKEN })
+  : createFileClient({ url: `file:${path.join(__dirname, 'golf.db')}` });
 
 // Helper: single row
 async function dbGet(sql, args = []) {

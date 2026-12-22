@@ -121,6 +121,7 @@ export default function AdminDashboard() {
 
   const [editingTournament, setEditingTournament] = useState(null);
   const [editingPlayer, setEditingPlayer] = useState(null);
+  const [hcpEdit, setHcpEdit] = useState(null); // { id, value } — inline handicap quick-update
   const [editingScorer, setEditingScorer] = useState(null);
 
   useEffect(() => {
@@ -312,6 +313,25 @@ export default function AdminDashboard() {
     }
   }
 
+  async function handleQuickHcpSave(id, value) {
+    const hcp = parseFloat(value);
+    if (isNaN(hcp) || hcp < 0 || hcp > 54) return;
+    try {
+      const existing = players.find(p => p.id === id);
+      if (!existing) return;
+      const r = await patchPlayer(id, {
+        name: existing.name,
+        handicap: hcp,
+        gender: existing.gender || 'male',
+        country: existing.country || 'UG',
+      });
+      setPlayers(prev => prev.map(p => p.id === id ? { ...p, ...r.data } : p));
+      setHcpEdit(null);
+    } catch (err) {
+      alert('Error updating handicap: ' + err.message);
+    }
+  }
+
   if (loading) return <Spinner />;
 
   const filteredPlayers = players.filter(p => {
@@ -328,9 +348,17 @@ export default function AdminDashboard() {
       <ErrorBanner message={error} />
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-wide" style={{ color: '#2d9ea3' }}>
-          Admin Dashboard
-        </h1>
+        <div className="flex items-center gap-3">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 font-medium"
+          >
+            ← Back
+          </Link>
+          <h1 className="text-2xl font-semibold tracking-wide" style={{ color: '#2d9ea3' }}>
+            Admin Dashboard
+          </h1>
+        </div>
         <div className="flex items-center gap-2">
           <Link
             to="/scorer"
@@ -747,7 +775,7 @@ export default function AdminDashboard() {
                     : { borderColor: '#404040', backgroundColor: '#000000', color: '#9ca3af' }
                 }
               >
-                <span>Male (5,085 yds)</span>
+                <span>Male</span>
               </button>
               <button
                 type="button"
@@ -759,7 +787,7 @@ export default function AdminDashboard() {
                     : { borderColor: '#404040', backgroundColor: '#000000', color: '#9ca3af' }
                 }
               >
-                <span>Female (4,223 yds)</span>
+                <span>Female</span>
               </button>
             </div>
 
@@ -855,7 +883,47 @@ export default function AdminDashboard() {
                         >
                           {p.gender === 'female' ? 'Ladies' : 'Men'}
                         </span>
-                        {p.handicap > 0 && <span className="text-xs text-gray-400">HCP {p.handicap}</span>}
+                        {hcpEdit?.id === p.id ? (
+                          <>
+                            <input
+                              type="number"
+                              min="0"
+                              max="54"
+                              step="0.1"
+                              value={hcpEdit.value}
+                              onChange={e => setHcpEdit(h => ({ ...h, value: e.target.value }))}
+                              className="w-[60px] border border-gray-200 rounded-lg px-1.5 py-0.5 text-xs bg-white text-gray-900"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleQuickHcpSave(p.id, hcpEdit.value)}
+                              className="text-xs px-1"
+                              title="Save handicap"
+                            >
+                              ✓
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setHcpEdit(null)}
+                              className="text-xs px-1"
+                              title="Cancel"
+                            >
+                              ×
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-xs text-gray-400">HCP {p.handicap ?? 0}</span>
+                            <button
+                              type="button"
+                              onClick={() => setHcpEdit({ id: p.id, value: p.handicap ?? 0 })}
+                              className="text-xs text-sky-700 hover:text-blue-700 px-0.5"
+                              title="Change handicap"
+                            >
+                              ✏️
+                            </button>
+                          </>
+                        )}
                         {p.is_locked ? (
                           <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-red-600 font-medium">
                             Locked
