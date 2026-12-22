@@ -13,7 +13,11 @@ import api, {
   presetThreeScorers,
   patchScorer,
   lockScorer,
-  deleteScorer
+  deleteScorer,
+  getAdmins,
+  createAdmin,
+  updateAdmin,
+  deleteAdmin,
 } from '../api';
 import Spinner from '../components/Spinner';
 import ErrorBanner from '../components/ErrorBanner';
@@ -102,6 +106,9 @@ export default function AdminDashboard() {
   const [tournaments, setTournaments] = useState([]);
   const [players, setPlayers] = useState([]);
   const [scorers, setScorers] = useState([]);
+  const [admins, setAdmins] = useState([]);
+  const [newAdminForm, setNewAdminForm] = useState({ name: '', username: '', password: '' });
+  const [editingAdmin, setEditingAdmin] = useState(null);
 
   const [newPlayer, setNewPlayer] = useState({ name: '', handicap: 0, gender: 'male', country: 'UG' });
   const [newScorer, setNewScorer] = useState({ name: '', username: '', pin: '', assignedHoles: [1, 2, 3] });
@@ -117,11 +124,12 @@ export default function AdminDashboard() {
   const [editingScorer, setEditingScorer] = useState(null);
 
   useEffect(() => {
-    Promise.all([api.get('/tournaments'), api.get('/players'), getScorers()])
-      .then(([t, p, s]) => {
+    Promise.all([api.get('/tournaments'), api.get('/players'), getScorers(), getAdmins()])
+      .then(([t, p, s, a]) => {
         setTournaments(t.data);
         setPlayers(p.data);
         setScorers(s.data);
+        setAdmins(a.data);
         setLoading(false);
       })
       .catch(() => {
@@ -889,6 +897,141 @@ export default function AdminDashboard() {
           ))}
         </div>
       </div>
+
+      {/* ── Admin Accounts ── */}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <h2 className="text-lg font-light tracking-wide text-gray-700">Admin Accounts</h2>
+            <p className="text-xs text-gray-400 mt-0.5">Each admin can log in independently with their own credentials.</p>
+          </div>
+        </div>
+
+        {/* Add admin form */}
+        <div className="border border-gray-100 rounded-2xl p-4 mb-5" style={{ backgroundColor: '#f8fdfd' }}>
+          <p className="text-xs font-light tracking-widest uppercase mb-3" style={{ color: '#2d9ea3' }}>Add New Admin</p>
+          <form onSubmit={async e => {
+            e.preventDefault();
+            try {
+              const r = await createAdmin(newAdminForm);
+              setAdmins(prev => [...prev, r.data]);
+              setNewAdminForm({ name: '', username: '', password: '' });
+            } catch (err) {
+              alert(err.response?.data?.error || err.message);
+            }
+          }}>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+              <input
+                value={newAdminForm.name}
+                onChange={e => setNewAdminForm(f => ({ ...f, name: e.target.value }))}
+                placeholder="Full name"
+                className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-light focus:outline-none focus:ring-2"
+                required
+              />
+              <input
+                value={newAdminForm.username}
+                onChange={e => setNewAdminForm(f => ({ ...f, username: e.target.value }))}
+                placeholder="Username"
+                className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-light focus:outline-none focus:ring-2"
+                required
+              />
+              <input
+                type="password"
+                value={newAdminForm.password}
+                onChange={e => setNewAdminForm(f => ({ ...f, password: e.target.value }))}
+                placeholder="Password (min 6 chars)"
+                className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-light focus:outline-none focus:ring-2"
+                required
+              />
+            </div>
+            <button type="submit"
+              className="text-white px-6 py-2.5 rounded-xl text-sm font-light tracking-wider uppercase transition-opacity hover:opacity-80"
+              style={{ backgroundColor: '#2d9ea3' }}>
+              + Add Admin
+            </button>
+          </form>
+        </div>
+
+        {/* Admin list */}
+        <div className="space-y-2">
+          {admins.map(a => (
+            <div key={a.id}>
+              {editingAdmin?.id === a.id ? (
+                <form onSubmit={async e => {
+                  e.preventDefault();
+                  try {
+                    const r = await updateAdmin(editingAdmin.id, {
+                      name: editingAdmin.name,
+                      password: editingAdmin.password || undefined,
+                    });
+                    setAdmins(prev => prev.map(x => x.id === editingAdmin.id ? r.data : x));
+                    setEditingAdmin(null);
+                  } catch (err) { alert(err.response?.data?.error || err.message); }
+                }} className="flex flex-wrap items-center gap-2 p-3 border border-teal-200 rounded-xl bg-teal-50">
+                  <input
+                    value={editingAdmin.name}
+                    onChange={e => setEditingAdmin(ea => ({ ...ea, name: e.target.value }))}
+                    className="flex-1 min-w-[120px] border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-light"
+                    placeholder="Name"
+                    required
+                  />
+                  <input
+                    type="password"
+                    value={editingAdmin.password || ''}
+                    onChange={e => setEditingAdmin(ea => ({ ...ea, password: e.target.value }))}
+                    className="w-40 border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-light"
+                    placeholder="New password (optional)"
+                  />
+                  <button type="submit" className="text-white px-3 py-1.5 rounded-lg text-xs font-light" style={{ backgroundColor: '#2d9ea3' }}>Save</button>
+                  <button type="button" onClick={() => setEditingAdmin(null)} className="text-gray-400 hover:text-gray-600 text-xs px-2">Cancel</button>
+                </form>
+              ) : (
+                <div className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium" style={{ backgroundColor: '#2d9ea3' }}>
+                      {a.name[0].toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="text-sm font-light text-gray-800">{a.name}</div>
+                      <div className="text-xs text-gray-400 font-light">@{a.username}</div>
+                    </div>
+                    {a.is_locked && (
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-red-50 text-red-600 font-light">Locked</span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={async () => {
+                        try {
+                          const r = await updateAdmin(a.id, { is_locked: !a.is_locked });
+                          setAdmins(prev => prev.map(x => x.id === a.id ? r.data : x));
+                        } catch (err) { alert(err.response?.data?.error || err.message); }
+                      }}
+                      className="text-xs px-2.5 py-1.5 rounded-lg border font-light transition-colors"
+                      style={a.is_locked
+                        ? { borderColor: '#6ee7b7', color: '#065f46', backgroundColor: '#f0fdf4' }
+                        : { borderColor: '#fca5a5', color: '#991b1b', backgroundColor: '#fef2f2' }}>
+                      {a.is_locked ? 'Unlock' : 'Lock'}
+                    </button>
+                    <button onClick={() => setEditingAdmin({ ...a, password: '' })}
+                      className="text-xs text-blue-500 hover:text-blue-700 px-2">✏️</button>
+                    <button
+                      onClick={async () => {
+                        if (!confirm(`Delete admin @${a.username}?`)) return;
+                        try {
+                          await deleteAdmin(a.id);
+                          setAdmins(prev => prev.filter(x => x.id !== a.id));
+                        } catch (err) { alert(err.response?.data?.error || err.message); }
+                      }}
+                      className="text-xs text-red-400 hover:text-red-600 px-2">🗑️</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
     </div>
   );
 }

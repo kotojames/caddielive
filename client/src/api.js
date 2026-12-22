@@ -62,3 +62,9 @@ export const presetThreeScorers = () => api.post('/scorers/preset-three');
 export const patchScorer = (id, data) => api.patch(`/scorers/${id}`, data);
 export const lockScorer = (id, isLocked) => api.patch(`/scorers/${id}/lock`, { isLocked });
 export const deleteScorer = (id) => api.delete(`/scorers/${id}`);
+
+// ── Admin account helpers ──────────────────────────────────────────────────
+export const getAdmins      = ()           => api.get('/admins');
+export const createAdmin    = (data)       => api.post('/admins', data);
+export const updateAdmin    = (id, data)   => api.patch(`/admins/${id}`, data);
+export const deleteAdmin    = (id)         => api.delete(`/admins/${id}`);

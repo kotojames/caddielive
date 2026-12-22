@@ -127,6 +127,14 @@ async function initDb() {
       is_locked INTEGER DEFAULT 0,
       created_at TEXT DEFAULT (datetime('now'))
     )`,
+    `CREATE TABLE IF NOT EXISTS admins (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      username TEXT NOT NULL UNIQUE,
+      password TEXT NOT NULL,
+      is_locked INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now'))
+    )`,
     `CREATE TABLE IF NOT EXISTS score_audit (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       tournament_id INTEGER NOT NULL,
@@ -173,6 +181,18 @@ async function initDb() {
   for (const sql of migrations) {
     try { await safeExec(sql); } catch (_) {}
   }
+
+  // Seed default admin if none exists
+  try {
+    const existing = await dbGet('SELECT id FROM admins LIMIT 1');
+    if (!existing) {
+      await dbRun(
+        'INSERT OR IGNORE INTO admins (name, username, password) VALUES (?, ?, ?)',
+        ['Administrator', (ADMIN_USERNAME || 'admin').toLowerCase(), ADMIN_PASSWORD || 'longegolf2026']
+      );
+      console.log('Default admin account seeded');
+    }
+  } catch (_) {}
 
   console.log('Database ready');
 }
@@ -410,17 +430,32 @@ function asyncHandler(fn) {
   return (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 }
 
-app.post('/api/auth/login', (req, res) => {
-  const { username, password } = req.body || {};
-  const cleanUser = String(username || '').trim().toLowerCase();
-  const cleanPass = String(password || '').trim();
-  const validUsername = cleanUser === 'admin' || cleanUser === (ADMIN_USERNAME || 'admin').toLowerCase();
-  const validPassword = cleanPass === 'longegolf2026' || cleanPass === (ADMIN_PASSWORD || 'longegolf2026').trim();
-  if (validUsername && validPassword) {
-    const token = signToken({ role: 'admin', username: ADMIN_USERNAME, iat: Date.now(), exp: Date.now() + 7 * 24 * 3600 * 1000 });
-    return res.json({ token, role: 'admin', username: ADMIN_USERNAME });
-  }
-  return res.status(401).json({ error: 'Invalid username or password' });
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { username, password } = req.body || {};
+    const cleanUser = String(username || '').trim().toLowerCase();
+    const cleanPass = String(password || '').trim();
+    if (!cleanUser || !cleanPass) return res.status(401).json({ error: 'Username and password required' });
+
+    // Check admins table first
+    const adminRow = await dbGet('SELECT * FROM admins WHERE lower(username) = ?', [cleanUser]);
+    if (adminRow) {
+      if (adminRow.is_locked) return res.status(403).json({ error: 'This admin account is locked' });
+      if (adminRow.password !== cleanPass) return res.status(401).json({ error: 'Invalid username or password' });
+      const token = signToken({ role: 'admin', username: adminRow.username, adminId: adminRow.id, iat: Date.now(), exp: Date.now() + 7 * 24 * 3600 * 1000 });
+      return res.json({ token, role: 'admin', username: adminRow.username, name: adminRow.name });
+    }
+
+    // Fallback: env-based admin (backwards compat)
+    const validUsername = cleanUser === 'admin' || cleanUser === (ADMIN_USERNAME || 'admin').toLowerCase();
+    const validPassword = cleanPass === 'longegolf2026' || cleanPass === (ADMIN_PASSWORD || 'longegolf2026').trim();
+    if (validUsername && validPassword) {
+      const token = signToken({ role: 'admin', username: ADMIN_USERNAME, iat: Date.now(), exp: Date.now() + 7 * 24 * 3600 * 1000 });
+      return res.json({ token, role: 'admin', username: ADMIN_USERNAME });
+    }
+
+    return res.status(401).json({ error: 'Invalid username or password' });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.post('/api/tournaments/:id/marker-login', async (req, res) => {
@@ -513,6 +548,54 @@ app.patch('/api/scorers/:id/lock', requireAuth, async (req, res) => {
 app.delete('/api/scorers/:id', requireAuth, async (req, res) => {
   try { await dbRun('DELETE FROM scorers WHERE id = ?', [req.params.id]); res.json({ ok: true }); }
   catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ── Admin account management routes ─────────────────────────────────────────
+app.get('/api/admins', requireAuth, async (req, res) => {
+  try {
+    const rows = await dbAll('SELECT id, name, username, is_locked, created_at FROM admins ORDER BY id ASC');
+    res.json(rows.map(a => ({ ...a, is_locked: Boolean(a.is_locked) })));
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/admins', requireAuth, async (req, res) => {
+  try {
+    const { name, username, password } = req.body || {};
+    const cleanName = String(name || '').trim();
+    const cleanUser = String(username || '').trim().toLowerCase();
+    const cleanPass = String(password || '').trim();
+    if (!cleanName || !cleanUser || !cleanPass) return res.status(400).json({ error: 'Name, username and password are required' });
+    if (cleanPass.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    const result = await dbRun('INSERT INTO admins (name, username, password) VALUES (?, ?, ?)', [cleanName, cleanUser, cleanPass]);
+    const created = await dbGet('SELECT id, name, username, is_locked, created_at FROM admins WHERE id = ?', [result.lastInsertRowid]);
+    res.status(201).json({ ...created, is_locked: Boolean(created.is_locked) });
+  } catch (e) {
+    if (String(e.message).includes('UNIQUE')) return res.status(400).json({ error: 'Username already exists' });
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.patch('/api/admins/:id', requireAuth, async (req, res) => {
+  try {
+    const existing = await dbGet('SELECT * FROM admins WHERE id = ?', [req.params.id]);
+    if (!existing) return res.status(404).json({ error: 'Admin not found' });
+    const { name = existing.name, password, is_locked } = req.body || {};
+    const newPass = password ? String(password).trim() : existing.password;
+    if (password && newPass.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    const nextLock = is_locked !== undefined ? (is_locked ? 1 : 0) : existing.is_locked;
+    await dbRun('UPDATE admins SET name = ?, password = ?, is_locked = ? WHERE id = ?', [String(name).trim(), newPass, nextLock, req.params.id]);
+    const updated = await dbGet('SELECT id, name, username, is_locked, created_at FROM admins WHERE id = ?', [req.params.id]);
+    res.json({ ...updated, is_locked: Boolean(updated.is_locked) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/admins/:id', requireAuth, async (req, res) => {
+  try {
+    const all = await dbAll('SELECT id FROM admins');
+    if (all.length <= 1) return res.status(400).json({ error: 'Cannot delete the last admin account' });
+    await dbRun('DELETE FROM admins WHERE id = ?', [req.params.id]);
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 // ── Tournament routes ─────────────────────────────────────────────────────────
