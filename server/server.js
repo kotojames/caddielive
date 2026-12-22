@@ -287,7 +287,8 @@ function formatToPar(diff) {
 }
 function getShotsReceived(handicap, si) {
   const hcp = Math.round(Number(handicap) || 0);
-  if (hcp <= 0) return 0;
+  if (hcp === 0) return 0;
+  if (hcp < 0) return -getShotsReceived(-hcp, si);
   return Math.floor(hcp / 18) + (si <= (hcp % 18) ? 1 : 0);
 }
 function calcStableford(strokes, par) {

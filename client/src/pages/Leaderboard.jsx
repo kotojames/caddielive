@@ -12,6 +12,7 @@ import {
   buildTournamentParMap,
   getCountryName,
   loadFavorites,
+  formatHandicap,
   saveFavorites
 } from '../utils/golf';
 
@@ -175,7 +176,7 @@ function InlinePlayerCard({ row, tournament, parMap, netMode, change }) {
             </span>
           )}
           <span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-100 text-[11px] font-medium">
-            HCP {row.handicap ?? 0}
+            HCP {formatHandicap(row.handicap)}
           </span>
           {row.teeTime && (
             <span className="px-2 py-0.5 rounded-full bg-gray-50 border border-gray-200 text-gray-600 text-[11px]">

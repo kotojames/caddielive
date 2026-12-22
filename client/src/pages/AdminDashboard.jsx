@@ -21,7 +21,7 @@ import api, {
 } from '../api';
 import Spinner from '../components/Spinner';
 import ErrorBanner from '../components/ErrorBanner';
-import { COUNTRIES } from '../utils/golf';
+import { COUNTRIES, formatHandicap } from '../utils/golf';
 
 const HOLE_PRESETS = [
   { label: '1-3 (Front-9) 10-12 (Back-9)', holes: [1, 2, 3] },
@@ -110,7 +110,7 @@ export default function AdminDashboard() {
   const [newAdminForm, setNewAdminForm] = useState({ name: '', username: '', password: '' });
   const [editingAdmin, setEditingAdmin] = useState(null);
 
-  const [newPlayer, setNewPlayer] = useState({ name: '', handicap: 0, gender: 'male', country: 'UG' });
+  const [newPlayer, setNewPlayer] = useState({ name: '', handicap: '', gender: 'male', country: 'UG' });
   const [newScorer, setNewScorer] = useState({ name: '', username: '', pin: '', assignedHoles: [1, 2, 3] });
 
   const [playerSearch, setPlayerSearch] = useState('');
@@ -195,9 +195,9 @@ export default function AdminDashboard() {
   async function addPlayer(e) {
     e.preventDefault();
     try {
-      const r = await api.post('/players', newPlayer);
+      const r = await api.post('/players', { ...newPlayer, handicap: parseFloat(newPlayer.handicap) || 0 });
       setPlayers(prev => [...prev, r.data]);
-      setNewPlayer({ name: '', handicap: 0, gender: 'male', country: 'UG' });
+      setNewPlayer({ name: '', handicap: '', gender: 'male', country: 'UG' });
     } catch (err) {
       alert('Error: ' + (err.response?.data?.error || err.message));
     }
@@ -315,16 +315,12 @@ export default function AdminDashboard() {
 
   async function handleQuickHcpSave(id, value) {
     const hcp = parseFloat(value);
-    if (isNaN(hcp) || hcp < 0 || hcp > 54) return;
+    if (isNaN(hcp) || hcp < -10 || hcp > 54) {
+      alert('Handicap must be between -10 and 54');
+      return;
+    }
     try {
-      const existing = players.find(p => p.id === id);
-      if (!existing) return;
-      const r = await patchPlayer(id, {
-        name: existing.name,
-        handicap: hcp,
-        gender: existing.gender || 'male',
-        country: existing.country || 'UG',
-      });
+      const r = await patchPlayer(id, { handicap: hcp });
       setPlayers(prev => prev.map(p => p.id === id ? { ...p, ...r.data } : p));
       setHcpEdit(null);
     } catch (err) {
@@ -742,12 +738,12 @@ export default function AdminDashboard() {
               />
               <input
                 type="number"
-                min="0"
+                min="-10"
                 max="54"
                 step="0.1"
                 value={newPlayer.handicap}
-                onChange={e => setNewPlayer(p => ({ ...p, handicap: parseFloat(e.target.value) || 0 }))}
-                placeholder="Handicap (0 if none)"
+                onChange={e => setNewPlayer(p => ({ ...p, handicap: e.target.value }))}
+                placeholder="Handicap (use - for plus, e.g. -2)"
                 className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2"
                 style={{ '--tw-ring-color': '#2d9ea3' }}
               />
@@ -820,7 +816,7 @@ export default function AdminDashboard() {
                   />
                   <input
                     type="number"
-                    min="0"
+                    min="-10"
                     max="54"
                     step="0.1"
                     value={editingPlayer.handicap}
@@ -887,7 +883,7 @@ export default function AdminDashboard() {
                           <>
                             <input
                               type="number"
-                              min="0"
+                              min="-10"
                               max="54"
                               step="0.1"
                               value={hcpEdit.value}
@@ -913,7 +909,7 @@ export default function AdminDashboard() {
                           </>
                         ) : (
                           <>
-                            <span className="text-xs text-gray-400">HCP {p.handicap ?? 0}</span>
+                            <span className="text-xs text-gray-400">HCP {formatHandicap(p.handicap ?? 0)}</span>
                             <button
                               type="button"
                               onClick={() => setHcpEdit({ id: p.id, value: p.handicap ?? 0 })}

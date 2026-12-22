@@ -4,7 +4,7 @@ import api, { batchScores, getScorerMe, scorerLogin } from '../api';
 import Spinner from '../components/Spinner';
 import ErrorBanner from '../components/ErrorBanner';
 import LoginBackdrop from '../components/LoginBackdrop';
-import { DEFAULT_PARS_18, buildTournamentParMap } from '../utils/golf';
+import { DEFAULT_PARS_18, buildTournamentParMap, formatHandicap } from '../utils/golf';
 
 const SCORER_TOKEN_KEY = 'scorer_token';
 const AUTO_SAVE_DELAY  = 800; // ms after last keystroke
@@ -512,7 +512,7 @@ export default function ScorerPortal() {
                             </div>
                             <div className="text-[11px] text-gray-400 mt-0.5">
                               {player.tee_time ? `Tee ${player.tee_time}` : 'Enrolled'}
-                              {player.handicap > 0 ? ` · HCP ${player.handicap}` : ''}
+                              {` · HCP ${formatHandicap(player.handicap ?? 0)}`}
                             </div>
                           </td>
                           {frontAssigned.map(renderHoleInput)}

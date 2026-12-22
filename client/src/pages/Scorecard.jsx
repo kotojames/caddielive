@@ -9,6 +9,7 @@ import {
   DEFAULT_PARS_18,
   buildTournamentParMap,
   calcNetStrokes,
+  formatHandicap,
   formatToPar,
   getCountryFlag,
   getCountryName,
@@ -117,7 +118,7 @@ function ScoreRow({ holeData, scoreMap, showNet, handicap, format, teeGender, ro
         </tr>
       )}
 
-      {showNet && handicap > 0 && (
+      {showNet && handicap !== 0 && (
         <tr className="bg-blue-50 text-xs border-b border-blue-100">
           <td className="px-3 py-1.5 text-blue-600 uppercase tracking-wider font-medium border border-blue-200">Net</td>
           {holeData.map(h => {
@@ -246,7 +247,7 @@ export default function Scorecard() {
                 <p className="text-sm text-gray-500">{tournament.name}</p>
                 <div className="flex flex-wrap gap-3 mt-0.5 text-xs text-gray-400">
                   <span>{getCountryName(player.country)}</span>
-                  {hcp > 0 && <span>HCP {hcp}</span>}
+                  <span>HCP {formatHandicap(hcp)}</span>
                   <span>{tournament.date}</span>
                   <span>{rounds} round{rounds > 1 ? 's' : ''} · {tournament.holes} holes</span>
                   <span className="capitalize">{format}</span>
@@ -268,7 +269,7 @@ export default function Scorecard() {
                 </button>
               ))}
             </div>
-            {hcp > 0 && (
+            {hcp !== 0 && (
               <button
                 onClick={() => setShowNet(n => !n)}
                 className="text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
@@ -375,7 +376,7 @@ export default function Scorecard() {
                 </div>
                 <div className="text-right text-xs text-gray-600">
                   <div className="font-bold text-gray-800 text-sm">{data?.player?.name}</div>
-                  <div className="text-[10px] text-gray-500">HCP {hcp} · {data?.tournament?.date}</div>
+                  <div className="text-[10px] text-gray-500">HCP {formatHandicap(hcp)} · {data?.tournament?.date}</div>
                 </div>
               </div>
 

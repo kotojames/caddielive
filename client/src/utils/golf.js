@@ -63,10 +63,16 @@ export function getCountryName(code) {
 
 export function getShotsReceived(handicap, si) {
   const hcp = Math.round(Number(handicap) || 0);
-  if (hcp <= 0) return 0;
+  if (hcp === 0) return 0;
+  if (hcp < 0) return -getShotsReceived(-hcp, si);
   const base = Math.floor(hcp / 18);
   const extra = si <= (hcp % 18) ? 1 : 0;
   return base + extra;
+}
+
+export function formatHandicap(hcp) {
+  const n = Number(hcp) || 0;
+  return n < 0 ? `+${Math.abs(n)}` : `${n}`;
 }
 
 export function calcNetStrokes(strokes, handicap, si) {

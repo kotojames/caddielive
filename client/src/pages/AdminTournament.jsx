@@ -13,7 +13,7 @@ import api, {
 } from '../api';
 import Spinner from '../components/Spinner';
 import ErrorBanner from '../components/ErrorBanner';
-import { DEFAULT_PARS_18, buildTournamentParMap } from '../utils/golf';
+import { DEFAULT_PARS_18, buildTournamentParMap, formatHandicap } from '../utils/golf';
 
 function addMinutesToTime(timeStr, minsToAdd) {
   const base = timeStr && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : '07:30';
@@ -863,7 +863,7 @@ export default function AdminTournament() {
                         <div className="font-medium truncate">{p.name}</div>
                         <div className="text-[10px] text-gray-400">
                           {p.gender === 'female' ? 'Ladies' : 'Men'}
-                          {p.handicap > 0 ? ` · HCP ${p.handicap}` : ''}
+                          {` · HCP ${formatHandicap(p.handicap ?? 0)}`}
                         </div>
                       </div>
                     </div>
@@ -969,7 +969,7 @@ export default function AdminTournament() {
                               {(p.country || 'UG').toUpperCase()}
                             </span>
                             <span className="font-medium text-gray-900 truncate">{p.name}</span>
-                            {p.handicap > 0 && <span className="text-gray-400 shrink-0">HCP {p.handicap}</span>}
+                            <span className="text-gray-400 shrink-0">HCP {formatHandicap(p.handicap ?? 0)}</span>
                             <PlayerStatusBadge status={p.player_status} />
                             {p.is_locked || p.scorecard_locked ? (
                               <>
