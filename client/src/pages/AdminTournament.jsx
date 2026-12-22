@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import api, {
   batchScores,
   getTournamentAudit,
+  lockPlayer,
   lockTournament,
   patchTournament,
   patchTournamentPlayer,
@@ -71,6 +72,20 @@ function scoreCellBg(strokes, par) {
   if (diff === 0) return 'bg-white';
   if (diff === 1) return 'bg-blue-50';
   return 'bg-gray-200';
+}
+
+function PlayerStatusBadge({ status }) {
+  if (!status || status === 'active') return null;
+  const styles = {
+    MC: 'bg-red-50 text-red-600',
+    WD: 'bg-amber-50 text-amber-700',
+    DQ: 'bg-gray-100 text-gray-500',
+  };
+  return (
+    <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0 ${styles[status] || styles.DQ}`}>
+      {status}
+    </span>
+  );
 }
 
 export default function AdminTournament() {
@@ -281,6 +296,20 @@ export default function AdminTournament() {
   async function updateEnrollment(playerId, patch) {
     await patchTournamentPlayer(id, playerId, patch);
     await refreshTournament();
+  }
+
+  async function handleTogglePlayerLock(p) {
+    const locked = Boolean(p.is_locked || p.scorecard_locked);
+    try {
+      await patchTournamentPlayer(id, p.id, { scorecard_locked: !locked });
+      await lockPlayer(p.id, !locked);
+      await refreshTournament();
+      const pRes = await api.get('/players');
+      setAllPlayers(pRes.data);
+      setDrawNotice(`${p.name} ${locked ? 'unlocked' : 'locked'} — player lock and scorecard lock updated.`);
+    } catch (err) {
+      alert(err.response?.data?.error || err.message || 'Could not update player lock');
+    }
   }
 
   async function removePlayer(playerId) {
@@ -845,6 +874,31 @@ export default function AdminTournament() {
                             </span>
                             <span className="font-medium text-gray-900 truncate">{p.name}</span>
                             {p.handicap > 0 && <span className="text-gray-400 shrink-0">HCP {p.handicap}</span>}
+                            <PlayerStatusBadge status={p.player_status} />
+                            {p.is_locked || p.scorecard_locked ? (
+                              <>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-red-600 font-medium shrink-0">
+                                  🔒 Locked
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleTogglePlayerLock(p)}
+                                  className="px-2 py-0.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold shrink-0"
+                                  title="Clears both the player lock and this tournament's scorecard lock"
+                                >
+                                  Unlock
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleTogglePlayerLock(p)}
+                                className="px-2 py-0.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-500 text-[11px] font-semibold shrink-0"
+                                title="Locks both the player and this tournament's scorecard"
+                              >
+                                Lock
+                              </button>
+                            )}
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             {fl.teeTime && (
@@ -894,6 +948,7 @@ export default function AdminTournament() {
                             {(p.country || 'UG').toUpperCase()}
                           </span>
                           {p.name}
+                          <PlayerStatusBadge status={p.player_status} />
                         </td>
                         <td className="py-2 px-2">
                           <input
@@ -941,14 +996,15 @@ export default function AdminTournament() {
                         <td className="py-2 px-2">
                           <button
                             type="button"
-                            onClick={() => updateEnrollment(p.id, { scorecard_locked: !p.scorecard_locked })}
+                            onClick={() => handleTogglePlayerLock(p)}
+                            title="Clears both the player lock and this tournament's scorecard lock"
                             className={`px-2.5 py-1 rounded-lg border font-medium ${
-                              p.scorecard_locked
+                              p.is_locked || p.scorecard_locked
                                 ? 'bg-red-50 border-red-200 text-red-700'
                                 : 'bg-gray-50 border-gray-200 text-gray-600'
                             }`}
                           >
-                            {p.scorecard_locked ? 'Locked' : 'Open'}
+                            {p.is_locked || p.scorecard_locked ? 'Locked' : 'Open'}
                           </button>
                         </td>
                         <td className="py-2 pl-2 text-right">
