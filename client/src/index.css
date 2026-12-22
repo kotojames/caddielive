@@ -117,6 +117,17 @@ h1, h2, h3, h4, h5, h6 {
 .leaderboard-white {
   border: 2px solid #cbd5e1 !important;
   box-shadow: 0 0 0 1px rgba(148,163,184,.35), 0 10px 30px rgba(20,60,60,.10);
+  font-family: 'Calibri', 'Nunito', system-ui, sans-serif !important;
+}
+
+.leaderboard-page {
+  font-family: 'Calibri', 'Nunito', system-ui, sans-serif !important;
+}
+
+.leaderboard-page table,
+.leaderboard-page th,
+.leaderboard-page td {
+  font-family: 'Calibri', 'Nunito', system-ui, sans-serif !important;
 }
 
 .leaderboard-page select,

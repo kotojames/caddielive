@@ -522,17 +522,26 @@ export default function Leaderboard() {
           {/* Top bar: club, title, weather */}
           <div className="bg-white border border-gray-100 shadow-sm rounded-2xl px-4 py-3 sm:px-5 sm:py-4 mb-3">
             <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h1 className="mt-1 text-lg sm:text-2xl font-semibold text-gray-900 truncate">
-                  {tournament.name}
-                </h1>
-                <p className="mt-1 text-[11px] sm:text-xs text-gray-500 flex flex-wrap gap-2">
-                  <span>{tournament.location || 'MaryLouise Simkins Memorial Golf Club'}</span>
-                  <span>·</span>
-                  <span>{tournament.date}</span>
-                  <span>·</span>
-                  <span>{holesPerRound === 9 ? '9 Holes' : `${tournament.holes} Holes`}</span>
-                </p>
+              <div className="min-w-0 flex items-center gap-3">
+                <Link
+                  to="/"
+                  className="shrink-0 flex items-center gap-1 text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
+                >
+                  ← Home
+                </Link>
+                <span className="text-gray-300 hidden sm:inline">|</span>
+                <div className="min-w-0">
+                  <h1 className="mt-1 text-lg sm:text-2xl font-semibold text-gray-900 truncate">
+                    {tournament.name}
+                  </h1>
+                  <p className="mt-1 text-[11px] sm:text-xs text-gray-500 flex flex-wrap gap-2">
+                    <span>{tournament.location || 'MaryLouise Simkins Memorial Golf Club'}</span>
+                    <span>·</span>
+                    <span>{tournament.date}</span>
+                    <span>·</span>
+                    <span>{holesPerRound === 9 ? '9 Holes' : `${tournament.holes} Holes`}</span>
+                  </p>
+                </div>
               </div>
               <span
                 className={`shrink-0 inline-block px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wider ${
