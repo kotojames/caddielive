@@ -24,70 +24,76 @@ const printStyles = `
 }
 `;
 
-function ScoreRow({ holeData, scoreMap, showNet, handicap, format, teeGender }) {
+function ScoreRow({ holeData, scoreMap, showNet, handicap, format, teeGender, roundLabel }) {
   const totStrokes = holeData.reduce((s, h) => s + (scoreMap[h.hole] || 0), 0);
   const totPar     = holeData.reduce((s, h) => s + h.par, 0);
-  const totYards   = holeData.reduce(
-    (s, h) => s + (teeGender === 'ladies' ? h.yards_ladies : h.yards_men),
-    0
-  );
   const totPts = format === 'stableford'
     ? holeData.reduce((s, h) => s + stablefordPoints(scoreMap[h.hole], h.par), 0)
     : null;
 
+  // Map absolute hole number back to course hole 1-9
+  const displayHole = h => ((h.hole - 1) % 9) + 1;
   const isFront = ((holeData[0].hole - 1) % 18) < 9;
+  const label = isFront ? 'OUT' : 'IN';
 
   return (
     <>
-      <tr className="bg-teal-700 text-white text-xs tracking-widest">
-        <td className="px-3 py-2 uppercase text-teal-100 w-28 font-medium">HOLE</td>
+      {/* HOLE row — dark green header matching scorecard */}
+      <tr style={{ backgroundColor: '#1a4731' }} className="text-white text-xs font-bold tracking-wider">
+        <td className="px-3 py-2.5 uppercase font-black text-white w-24 border border-gray-800">HOLE</td>
         {holeData.map(h => (
-          <td key={h.hole} className="px-1 py-2 text-center w-10 font-medium">
-            {((h.hole - 1) % 18) + 1}
+          <td key={h.hole} className="px-1 py-2.5 text-center font-black border border-gray-800">
+            {displayHole(h)}
           </td>
         ))}
-        <td className="px-3 py-2 text-center font-semibold">{isFront ? 'OUT' : 'IN'}</td>
+        <td className="px-3 py-2.5 text-center font-black border border-gray-800">{label}</td>
       </tr>
 
-      <tr className="bg-gray-50 text-xs">
-        <td className="px-3 py-1.5 text-gray-500 uppercase tracking-wider">
-          Yards ({teeGender === 'ladies' ? 'Ladies' : 'Men'})
+      {/* TEE row — blue background matching scorecard */}
+      <tr style={{ backgroundColor: '#1a56a0' }} className="text-white text-xs font-semibold">
+        <td className="px-3 py-2 uppercase font-bold text-white border border-gray-800">TEE</td>
+        {holeData.map(h => (
+          <td key={h.hole} className="px-1 py-2 text-center text-xs border border-gray-800">
+            {h.tee || `Tee-${displayHole(h)}`}
+          </td>
+        ))}
+        <td className="px-3 py-2 text-center border border-gray-800">—</td>
+      </tr>
+
+      {/* GREEN row — white background */}
+      <tr className="bg-white text-xs text-gray-700">
+        <td className="px-3 py-2 uppercase font-bold border border-gray-300" style={{ color: '#1a4731' }}>GREEN</td>
+        {holeData.map(h => (
+          <td key={h.hole} className="px-1 py-2 text-center border border-gray-300">
+            {h.green || `Green-${displayHole(h)}`}
+          </td>
+        ))}
+        <td className="px-3 py-2 text-center border border-gray-300">—</td>
+      </tr>
+
+      {/* PAR row — bright green matching scorecard */}
+      <tr style={{ backgroundColor: '#22a84a' }} className="text-white text-xs font-bold">
+        <td className="px-3 py-2.5 uppercase font-black text-white border border-gray-800">PAR</td>
+        {holeData.map(h => (
+          <td key={h.hole} className="px-1 py-2.5 text-center font-black border border-gray-800">{h.par}</td>
+        ))}
+        <td className="px-3 py-2.5 text-center font-black border border-gray-800">{totPar}</td>
+      </tr>
+
+      {/* Score row — gray background matching scorecard */}
+      <tr className="border-b-2 border-gray-400 text-sm" style={{ backgroundColor: '#d4d4d4' }}>
+        <td className="px-3 py-2.5 font-bold text-gray-800 uppercase tracking-wider text-xs border border-gray-400">
+          {roundLabel || 'SCORE'}
         </td>
         {holeData.map(h => (
-          <td key={h.hole} className="px-1 py-1.5 text-center text-gray-600">
-            {teeGender === 'ladies' ? h.yards_ladies : h.yards_men}
-          </td>
-        ))}
-        <td className="px-3 py-1.5 text-center font-medium text-gray-700">{totYards}</td>
-      </tr>
-
-      <tr className="bg-teal-50 text-xs">
-        <td className="px-3 py-1.5 text-teal-700 font-medium uppercase tracking-wider">Par</td>
-        {holeData.map(h => (
-          <td key={h.hole} className="px-1 py-1.5 text-center text-teal-700 font-medium">{h.par}</td>
-        ))}
-        <td className="px-3 py-1.5 text-center font-semibold text-teal-700">{totPar}</td>
-      </tr>
-
-      <tr className="text-xs border-b border-gray-100">
-        <td className="px-3 py-1.5 text-gray-400 uppercase tracking-wider">S.I.</td>
-        {holeData.map(h => (
-          <td key={h.hole} className="px-1 py-1.5 text-center text-gray-400">{h.si}</td>
-        ))}
-        <td className="px-3 py-1.5 text-center text-gray-400">—</td>
-      </tr>
-
-      <tr className="border-b-2 border-teal-200 text-sm">
-        <td className="px-3 py-2 font-medium text-gray-700 uppercase tracking-wider text-xs">Score</td>
-        {holeData.map(h => (
-          <td key={h.hole} className="px-1 py-1.5 text-center">
+          <td key={h.hole} className="px-1 py-1.5 text-center border border-gray-400">
             <ScoreBadge strokes={scoreMap[h.hole]} par={h.par} />
           </td>
         ))}
-        <td className="px-3 py-2 text-center font-semibold text-teal-700">
-          <div>{totStrokes || '—'}</div>
+        <td className="px-3 py-2.5 text-center font-bold border border-gray-400" style={{ color: '#1a4731' }}>
+          <div className="text-base">{totStrokes || '—'}</div>
           {totStrokes > 0 && (
-            <div className="text-[11px] text-gray-400 font-normal">
+            <div className="text-[11px] text-gray-600 font-normal">
               {formatToPar(totStrokes - totPar)}
             </div>
           )}
@@ -96,36 +102,33 @@ function ScoreRow({ holeData, scoreMap, showNet, handicap, format, teeGender }) 
 
       {format === 'stableford' && (
         <tr className="bg-purple-50 text-xs border-b border-purple-100">
-          <td className="px-3 py-1.5 text-purple-600 uppercase tracking-wider font-medium">Pts</td>
+          <td className="px-3 py-1.5 text-purple-600 uppercase tracking-wider font-medium border border-purple-200">Pts</td>
           {holeData.map(h => {
             const pts = stablefordPoints(scoreMap[h.hole], h.par);
             return (
-              <td
-                key={h.hole}
-                className={`px-1 py-1.5 text-center ${
-                  pts >= 3 ? 'text-red-600 font-semibold' : pts === 0 ? 'text-gray-300' : 'text-purple-700'
-                }`}
-              >
+              <td key={h.hole} className={`px-1 py-1.5 text-center border border-purple-100 ${
+                pts >= 3 ? 'text-red-600 font-semibold' : pts === 0 ? 'text-gray-300' : 'text-purple-700'
+              }`}>
                 {scoreMap[h.hole] ? pts : '—'}
               </td>
             );
           })}
-          <td className="px-3 py-1.5 text-center font-semibold text-purple-700">{totPts}</td>
+          <td className="px-3 py-1.5 text-center font-semibold text-purple-700 border border-purple-100">{totPts}</td>
         </tr>
       )}
 
       {showNet && handicap > 0 && (
         <tr className="bg-blue-50 text-xs border-b border-blue-100">
-          <td className="px-3 py-1.5 text-blue-600 uppercase tracking-wider font-medium">Net</td>
+          <td className="px-3 py-1.5 text-blue-600 uppercase tracking-wider font-medium border border-blue-200">Net</td>
           {holeData.map(h => {
             const net = calcNetStrokes(scoreMap[h.hole], handicap, h.si);
             return (
-              <td key={h.hole} className="px-1 py-1.5 text-center text-blue-700">
+              <td key={h.hole} className="px-1 py-1.5 text-center text-blue-700 border border-blue-100">
                 {net !== null ? net : '—'}
               </td>
             );
           })}
-          <td className="px-3 py-1.5 text-center font-semibold text-blue-700">
+          <td className="px-3 py-1.5 text-center font-semibold text-blue-700 border border-blue-100">
             {holeData.reduce((s, h) => s + (calcNetStrokes(scoreMap[h.hole], handicap, h.si) || 0), 0) || '—'}
           </td>
         </tr>
@@ -180,9 +183,14 @@ export default function Scorecard() {
   const format = tournament.format || 'stroke';
   const hcp = player.handicap || 0;
 
+  // Each round is always 9 holes:
+  // Round 1 (index 0) = Front 9  → holes 1–9  (COURSE.front9)
+  // Round 2 (index 1) = Back 9   → holes 10–18 (COURSE.back9)
   function getHoleDataForRound(roundIndex) {
-    return ALL_HOLES.slice(0, holesPerRound).map(h => {
-      const absHole = h.hole + roundIndex * holesPerRound;
+    // Always 9 holes per round — front9 or back9 from course data
+    const nineHoles = roundIndex === 0 ? ALL_HOLES.slice(0, 9) : ALL_HOLES.slice(9, 18);
+    return nineHoles.map(h => {
+      const absHole = roundIndex === 0 ? h.hole : h.hole; // holes 1-9 or 10-18 as stored
       return {
         ...h,
         hole: absHole,
@@ -321,74 +329,70 @@ export default function Scorecard() {
         )}
 
         {Array.from({ length: rounds }, (_, roundIdx) => {
+          // Round 1 = Front 9 (holes 1-9), Round 2 = Back 9 (holes 10-18)
+          // Each round is exactly 9 holes — the full physical scorecard card
           const roundHoles = getHoleDataForRound(roundIdx);
-          const front = roundHoles.slice(0, 9);
-          const back = roundHoles.slice(9);
-          const playedRound = roundHoles.filter(h => scoreMap[h.hole]);
-          const roundStrokes = playedRound.reduce((s, h) => s + scoreMap[h.hole], 0);
-          const roundPlayedPar = playedRound.reduce((s, h) => s + h.par, 0);
+          const isRound1 = roundIdx === 0; // Front 9
+          const isRound2 = roundIdx === 1; // Back 9
+          const roundLabel = isRound1 ? 'ROUND 1 (Front 9)' : isRound2 ? 'ROUND 2 (Back 9)' : `ROUND ${roundIdx + 1}`;
+
+          const played = roundHoles.filter(h => scoreMap[h.hole]);
+          const roundStrokes  = played.reduce((s, h) => s + scoreMap[h.hole], 0);
+          const roundPlayedPar = played.reduce((s, h) => s + h.par, 0);
           const roundCoursePar = roundHoles.reduce((s, h) => s + h.par, 0);
 
           return (
             <div key={roundIdx} className="mb-8">
-              {rounds > 1 && (
-                <h2 className="inline-block px-3 py-1 rounded-full bg-white/90 backdrop-blur-md border border-white/70 shadow-sm text-xs font-semibold tracking-widest uppercase mb-3 print:bg-transparent print:border-0 print:shadow-none print:px-0" style={{ color: '#2d9ea3' }}>
-                  Round {roundIdx + 1}
-                </h2>
-              )}
-              <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-sm border border-white/70 overflow-x-auto print-scorecard">
+              {/* Round header — matches scorecard branding */}
+              <div className="flex items-center gap-3 mb-2">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl shadow-sm"
+                  style={{ backgroundColor: '#1a4731', color: 'white' }}>
+                  <span className="text-xs font-black tracking-widest uppercase">{roundLabel}</span>
+                  <span className="text-xs opacity-70">Par {roundCoursePar}</span>
+                </div>
+                {played.length > 0 && (
+                  <span className="text-sm font-bold" style={{ color: '#1a4731' }}>
+                    {roundStrokes} ({formatToPar(roundStrokes - roundPlayedPar)})
+                  </span>
+                )}
+              </div>
+
+              {/* Scorecard header — Crazy Golf Kwaacha branding */}
+              <div className="bg-white rounded-t-2xl border border-gray-300 px-4 py-3 flex items-start justify-between">
+                <div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-sm font-black uppercase tracking-tighter" style={{ color: '#333' }}>CRAZY</span>
+                  </div>
+                  <div className="text-3xl font-black italic leading-none" style={{ color: '#22a84a', fontFamily: 'Impact, Arial Black, sans-serif' }}>
+                    GOLF
+                  </div>
+                  <div className="text-xs font-black tracking-widest" style={{ color: '#1a4731' }}>
+                    KWAACHA
+                  </div>
+                  <div className="text-[10px] font-bold tracking-widest text-gray-600 uppercase mt-0.5">
+                    SCORECARD — {isRound1 ? 'FRONT 9' : isRound2 ? 'BACK 9' : `ROUND ${roundIdx + 1}`}
+                  </div>
+                </div>
+                <div className="text-right text-xs text-gray-600">
+                  <div className="font-bold text-gray-800 text-sm">{data?.player?.name}</div>
+                  <div className="text-[10px] text-gray-500">HCP {hcp} · {data?.tournament?.date}</div>
+                </div>
+              </div>
+
+              <div className="border border-t-0 border-gray-300 overflow-x-auto rounded-b-2xl shadow-sm print-scorecard">
                 <table className="border-collapse min-w-max w-full text-sm">
                   <tbody>
                     <ScoreRow
-                      holeData={front}
+                      holeData={roundHoles}
                       scoreMap={scoreMap}
                       showNet={showNet}
                       handicap={hcp}
                       format={format}
                       teeGender={teeGender}
+                      roundLabel={`SCORE`}
                     />
-                    {back.length > 0 && (
-                      <ScoreRow
-                        holeData={back}
-                        scoreMap={scoreMap}
-                        showNet={showNet}
-                        handicap={hcp}
-                        format={format}
-                        teeGender={teeGender}
-                      />
-                    )}
                   </tbody>
                 </table>
-
-                <div className="flex items-center justify-between px-6 py-3 border-t border-gray-100 bg-gray-50">
-                  <span className="text-xs tracking-widest uppercase text-gray-400 font-medium">
-                    {rounds > 1 ? `Round ${roundIdx + 1} Total` : 'Total'}
-                  </span>
-                  <div className="flex items-center gap-6">
-                    <div className="text-center">
-                      <div className="text-xs text-gray-400">Par</div>
-                      <div className="font-medium text-gray-700">{roundCoursePar}</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-xs text-gray-400">Strokes</div>
-                      <div className="font-semibold text-gray-800">{roundStrokes || '—'}</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-xs text-gray-400">vs Par</div>
-                      <div className="font-semibold" style={{ color: '#2d9ea3' }}>
-                        {playedRound.length > 0 ? formatToPar(roundStrokes - roundPlayedPar) : '—'}
-                      </div>
-                    </div>
-                    {format === 'stableford' && (
-                      <div className="text-center">
-                        <div className="text-xs text-gray-400">Points</div>
-                        <div className="font-semibold text-purple-700">
-                          {roundHoles.reduce((s, h) => s + stablefordPoints(scoreMap[h.hole], h.par), 0)}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
               </div>
             </div>
           );

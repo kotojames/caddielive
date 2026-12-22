@@ -1,32 +1,34 @@
-// Official MaryLouise Simkins Memorial GC course data
+// Official Crazy Golf Kwaacha - MaryLouise Simkins Memorial GC course data
 export const COURSE = {
   front9: [
-    { hole: 1,  par: 4, si: 11, yards_men: 260, yards_ladies: 240 },
-    { hole: 2,  par: 3, si: 4,  yards_men: 172, yards_ladies: 172 },
-    { hole: 3,  par: 4, si: 15, yards_men: 260, yards_ladies: 180 },
-    { hole: 4,  par: 3, si: 7,  yards_men: 166, yards_ladies: 160 },
-    { hole: 5,  par: 5, si: 1,  yards_men: 511, yards_ladies: 429 },
-    { hole: 6,  par: 4, si: 9,  yards_men: 248, yards_ladies: 194 },
-    { hole: 7,  par: 4, si: 3,  yards_men: 424, yards_ladies: 340 },
-    { hole: 8,  par: 4, si: 13, yards_men: 247, yards_ladies: 220 },
-    { hole: 9,  par: 4, si: 17, yards_men: 260, yards_ladies: 200 },
+    { hole: 1, par: 4, si: 1,  tee: 'Tee-1',       green: 'Green-7', yards_men: 260, yards_ladies: 240 },
+    { hole: 2, par: 3, si: 2,  tee: 'Old Tee-4',    green: 'Green-4', yards_men: 172, yards_ladies: 172 },
+    { hole: 3, par: 4, si: 3,  tee: 'Tee-8',        green: 'Green-2', yards_men: 260, yards_ladies: 180 },
+    { hole: 4, par: 4, si: 4,  tee: 'Tee-3',        green: 'Green-1', yards_men: 166, yards_ladies: 160 },
+    { hole: 5, par: 5, si: 5,  tee: 'Tee-5',        green: 'Green-6', yards_men: 511, yards_ladies: 429 },
+    { hole: 6, par: 3, si: 6,  tee: 'Tee-7',        green: 'Green-5', yards_men: 248, yards_ladies: 194 },
+    { hole: 7, par: 6, si: 7,  tee: 'Tee-6',        green: 'Green-3', yards_men: 424, yards_ladies: 340 },
+    { hole: 8, par: 4, si: 8,  tee: 'Tee-4',        green: 'Green-8', yards_men: 247, yards_ladies: 220 },
+    { hole: 9, par: 3, si: 9,  tee: 'Tee-3 ladies', green: 'Green-9', yards_men: 260, yards_ladies: 200 },
   ],
   back9: [
-    { hole: 10, par: 4, si: 14, yards_men: 260, yards_ladies: 240 },
-    { hole: 11, par: 3, si: 16, yards_men: 155, yards_ladies: 125 },
-    { hole: 12, par: 4, si: 6,  yards_men: 250, yards_ladies: 180 },
-    { hole: 13, par: 3, si: 8,  yards_men: 175, yards_ladies: 160 },
-    { hole: 14, par: 5, si: 2,  yards_men: 511, yards_ladies: 429 },
-    { hole: 15, par: 4, si: 10, yards_men: 255, yards_ladies: 194 },
-    { hole: 16, par: 4, si: 5,  yards_men: 424, yards_ladies: 340 },
-    { hole: 17, par: 4, si: 12, yards_men: 247, yards_ladies: 220 },
-    { hole: 18, par: 4, si: 18, yards_men: 260, yards_ladies: 200 },
+    { hole: 10, par: 4, si: 10, tee: 'Tee-1',       green: 'Green-7', yards_men: 260, yards_ladies: 240 },
+    { hole: 11, par: 3, si: 11, tee: 'Old Tee-4',   green: 'Green-4', yards_men: 155, yards_ladies: 125 },
+    { hole: 12, par: 4, si: 12, tee: 'Tee-8',       green: 'Green-2', yards_men: 250, yards_ladies: 180 },
+    { hole: 13, par: 3, si: 13, tee: 'Tee-3',       green: 'Green-1', yards_men: 175, yards_ladies: 160 },
+    { hole: 14, par: 5, si: 14, tee: 'Tee-5',       green: 'Green-6', yards_men: 511, yards_ladies: 429 },
+    { hole: 15, par: 4, si: 15, tee: 'Tee-7',       green: 'Green-5', yards_men: 255, yards_ladies: 194 },
+    { hole: 16, par: 4, si: 16, tee: 'Tee-6',       green: 'Green-3', yards_men: 424, yards_ladies: 340 },
+    { hole: 17, par: 4, si: 17, tee: 'Tee-4',       green: 'Green-8', yards_men: 247, yards_ladies: 220 },
+    { hole: 18, par: 4, si: 18, tee: 'Tee-3 ladies',green: 'Green-9', yards_men: 260, yards_ladies: 200 },
   ],
 };
 
-export const ALL_HOLES = [...COURSE.front9, ...COURSE.back9];
-export const DEFAULT_PARS_18 = ALL_HOLES.map(h => h.par);
-export const DEFAULT_PARS_9  = COURSE.front9.map(h => h.par);
+export const ALL_HOLES       = [...COURSE.front9, ...COURSE.back9];
+export const DEFAULT_PARS_18 = ALL_HOLES.map(h => h.par);       // [4,3,4,4,5,3,6,4,3, 4,3,4,3,5,4,4,4,4]
+export const DEFAULT_PARS_9  = COURSE.front9.map(h => h.par);   // [4,3,4,4,5,3,6,4,3]
+export const FRONT9_PAR      = COURSE.front9.reduce((s, h) => s + h.par, 0);  // 36
+export const BACK9_PAR       = COURSE.back9.reduce((s, h) => s + h.par, 0);   // 35
 
 export const COUNTRIES = [
   { code: 'UG', name: 'Uganda' },
