@@ -121,13 +121,68 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .leaderboard-page {
-  font-family: 'Calibri', 'Nunito', system-ui, sans-serif !important;
+  font-family: 'Montserrat', 'Calibri', system-ui, sans-serif !important;
+  font-weight: 400;
 }
 
 .leaderboard-page table,
 .leaderboard-page th,
 .leaderboard-page td {
-  font-family: 'Calibri', 'Nunito', system-ui, sans-serif !important;
+  font-family: 'Montserrat', 'Calibri', system-ui, sans-serif !important;
+}
+
+.leaderboard-page .leaderboard-title {
+  font-family: 'Montserrat', system-ui, sans-serif !important;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.leaderboard-page .leaderboard-topbar {
+  position: relative;
+  overflow: hidden;
+}
+
+.leaderboard-page .leaderboard-topbar::after {
+  content: '';
+  position: absolute;
+  right: -70px;
+  top: -90px;
+  width: 180px;
+  height: 180px;
+  border-radius: 9999px;
+  background: rgba(45, 158, 163, .16);
+  pointer-events: none;
+}
+
+.leaderboard-page table th {
+  font-weight: 600;
+}
+
+.leaderboard-page table td {
+  font-weight: 500;
+}
+
+.leaderboard-page .leaderboard-topbar::after {
+  background: rgba(37, 165, 42, .06);
+}
+
+.leaderboard-page .leaderboard-white {
+  border-color: #25a52a !important;
+  box-shadow: 0 0 0 1px rgba(37,165,42,.20), 0 12px 32px rgba(20,60,60,.12);
+}
+
+.leaderboard-page .leaderboard-white tbody tr:first-child {
+  box-shadow: inset 3px 0 0 #25a52a;
+}
+
+.leaderboard-page .holebyhole-table {
+  border-color: #25a52a;
+}
+
+.leaderboard-page button,
+.leaderboard-page select,
+.leaderboard-page input {
+  font-family: 'Montserrat', 'Calibri', system-ui, sans-serif;
 }
 
 .leaderboard-page select,

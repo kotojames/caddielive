@@ -187,7 +187,7 @@ function InlinePlayerCard({ row, tournament, parMap, netMode, change }) {
         <Link
           to={`/scorecard/${tournament.id}/${row.playerId}`}
           className="text-xs font-medium hover:underline shrink-0"
-          style={{ color: '#2d9ea3' }}
+          style={{ color: '#25a52a' }}
         >
           Open Printable Scorecard →
         </Link>
@@ -435,7 +435,7 @@ export default function Leaderboard() {
     return (
       <div className="max-w-3xl mx-auto text-center py-12 px-6 bg-white/100 backdrop-blur-md rounded-2xl border border-white/100 shadow-sm">
         <p className="text-lg text-gray-700 mb-3">This tournament has been removed by an administrator.</p>
-        <Link to="/" className="text-sm font-medium underline" style={{ color: '#2d9ea3' }}>
+        <Link to="/" className="text-sm font-medium underline" style={{ color: '#25a52a' }}>
           ← Back to Tournaments
         </Link>
       </div>
@@ -511,8 +511,8 @@ export default function Leaderboard() {
     <div
       className="leaderboard-page max-w-5xl mx-auto w-full px-1 sm:px-2 py-2 rounded-3xl overflow-visible"
       style={{
-        background: 'rgba(255,255,255,.78)',
-        backdropFilter: 'blur(2px)',
+        background: 'linear-gradient(145deg, rgba(255,255,255,.92), rgba(240,247,246,.82))',
+        backdropFilter: 'blur(10px)',
       }}
     >
       <ErrorBanner message={error} />
@@ -520,21 +520,21 @@ export default function Leaderboard() {
       {tournament && (
         <div className="mb-5">
           {/* Top bar: club, title, weather */}
-          <div className="bg-white border border-gray-100 shadow-sm rounded-2xl px-4 py-3 sm:px-5 sm:py-4 mb-3">
+          <div className="leaderboard-topbar bg-white border border-[#25a52a] shadow-[0_10px_28px_rgba(37,165,42,.16)] rounded-2xl px-4 py-3 sm:px-5 sm:py-4 mb-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0 flex items-center gap-3">
                 <Link
                   to="/"
-                  className="shrink-0 flex items-center gap-1 text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
+                  className="shrink-0 flex items-center gap-1 text-sm font-medium text-[#25a52a] hover:text-[#1c8420] transition-colors"
                 >
                   ← Home
                 </Link>
-                <span className="text-gray-300 hidden sm:inline">|</span>
+                <span className="text-[#25a52a]/40 hidden sm:inline">|</span>
                 <div className="min-w-0">
-                  <h1 className="mt-1 text-lg sm:text-2xl font-semibold text-gray-900 truncate">
+                  <h1 className="leaderboard-title mt-1 text-lg sm:text-2xl font-semibold text-[#25a52a] truncate">
                     {tournament.name}
                   </h1>
-                  <p className="mt-1 text-[11px] sm:text-xs text-gray-500 flex flex-wrap gap-2">
+                  <p className="mt-1 text-[11px] sm:text-xs text-[#25a52a] flex flex-wrap gap-2">
                     <span>{tournament.location || 'MaryLouise Simkins Memorial Golf Club'}</span>
                     <span>·</span>
                     <span>{tournament.date}</span>
@@ -545,7 +545,7 @@ export default function Leaderboard() {
               </div>
               <span
                 className={`shrink-0 inline-block px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wider ${
-                  tournament.status === 'active' ? 'text-white' : 'bg-gray-100 text-gray-600'
+                  tournament.status === 'active' ? 'text-white animate-pulse' : 'bg-gray-100 text-gray-600'
                 }`}
                 style={tournament.status === 'active' ? { backgroundColor: '#25a52a' } : {}}
               >
@@ -574,7 +574,7 @@ export default function Leaderboard() {
                   type="button"
                   onClick={() => setNetMode(false)}
                   className="px-3 py-2 font-medium"
-                  style={!netMode ? { backgroundColor: '#2d9ea3', color: 'white' } : { color: '#6b7280' }}
+                  style={!netMode ? { backgroundColor: '#25a52a', color: 'white' } : { color: '#6b7280' }}
                 >
                   Gross
                 </button>
@@ -582,7 +582,7 @@ export default function Leaderboard() {
                   type="button"
                   onClick={() => setNetMode(true)}
                   className="px-3 py-2 font-medium"
-                  style={netMode ? { backgroundColor: '#2d9ea3', color: 'white' } : { color: '#6b7280' }}
+                  style={netMode ? { backgroundColor: '#25a52a', color: 'white' } : { color: '#6b7280' }}
                 >
                   Net (HCP)
                 </button>
@@ -623,7 +623,7 @@ export default function Leaderboard() {
                   onChange={e => setSearch(e.target.value)}
                   placeholder="Search player name…"
                   className="w-full pl-3.5 pr-8 py-2 border border-white/100 rounded-xl text-sm bg-white/100 backdrop-blur-md shadow-sm focus:outline-none focus:ring-2"
-                  style={{ '--tw-ring-color': '#2d9ea3' }}
+                  style={{ '--tw-ring-color': '#25a52a' }}
                 />
                 {search && (
                   <button
@@ -669,7 +669,7 @@ export default function Leaderboard() {
                   onClick={() => setActiveTab(tabKey)}
                   className={`px-3 sm:px-4 py-2.5 text-[11px] sm:text-xs tracking-wider font-semibold whitespace-nowrap border-b-2 transition-colors rounded-t-lg ${
                     activeTab === tabKey
-                      ? 'border-[#2d9ea3] text-white bg-[#2d9ea3] shadow-sm'
+                      ? 'border-[#25a52a] text-white bg-[#25a52a] shadow-sm'
                       : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-white/70'
                   }`}
                 >
@@ -728,7 +728,7 @@ export default function Leaderboard() {
                                 isExpanded ? 'bg-teal-50/40' : idx % 2 === 0 ? 'bg-white hover:bg-gray-50' : 'bg-gray-50/50 hover:bg-gray-100/60'
                               }`}                            >
                               <td className="px-0.5 sm:px-3 py-2.5 sm:py-3 text-center align-middle font-semibold text-xs sm:text-sm text-gray-800 whitespace-nowrap border border-solid border-gray-300">
-                                <span className={rankPos === 1 ? 'text-[#1e8e92] font-bold' : ''}>
+                                <span className={rankPos === 1 ? 'text-[#25a52a] font-bold' : ''}>
                                   {netMode ? (row.thru > 0 ? rankPos : '—') : row.posDisplay}
                                 </span>
                               </td>
