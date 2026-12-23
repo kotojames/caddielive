@@ -115,6 +115,9 @@ export default function AdminTournament() {
   const [cutScore, setCutScore] = useState('');
   const [cutFormat, setCutFormat] = useState('');
   const [cutNotice, setCutNotice] = useState('');
+  const [showRoundSetup, setShowRoundSetup] = useState(false);
+  const [roundNineChoice, setRoundNineChoice] = useState('back9');
+  const [roundPars, setRoundPars] = useState(() => DEFAULT_PARS_18.slice(9, 18));
 
   const [showAutoDraw, setShowAutoDraw] = useState(false);
   const [autoStartTime, setAutoStartTime] = useState('07:30');
@@ -209,10 +212,11 @@ export default function AdminTournament() {
     const hpr = Number(tournament.holes_per_round) || (Number(tournament.holes) === 9 ? 9 : 18);
     const first = (nextRound - 1) * hpr + 1;
     const last = nextRound * hpr;
-    if (!confirm(`Add Round ${nextRound}? This will add holes ${first}-${last} to the tournament (Back 9 course pars by default).`)) return;
     try {
-      await addTournamentRound(id);
+      const pars = hpr === 9 ? roundPars : undefined;
+      await addTournamentRound(id, pars, hpr === 9 ? roundNineChoice : undefined);
       await refreshTournament();
+      setShowRoundSetup(false);
       setDrawNotice(`Round ${nextRound} added — holes ${first}-${last} are now open for scoring.`);
     } catch (err) {
       alert(err.response?.data?.error || err.message || 'Could not add round');
@@ -522,7 +526,7 @@ export default function AdminTournament() {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-white/70 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link to="/admin/dashboard" className="text-sm hover:underline" style={{ color: '#2d9ea3' }}>
+          <Link to="/admin/dashboard" className="text-sm hover:underline" style={{ color: '#25a52a' }}>
             ← Dashboard
           </Link>
           <h1 className="text-2xl font-semibold text-gray-900 mt-1">{tournament.name}</h1>
@@ -562,18 +566,80 @@ export default function AdminTournament() {
           {tournament.status === 'active' && (tournament.rounds || 1) < 4 && (
             <button
               type="button"
-              onClick={handleAddRound}
+              onClick={() => {
+                if ((tournament.holes_per_round || (tournament.holes === 9 ? 9 : 18)) === 9) {
+                  setShowRoundSetup(v => !v);
+                } else {
+                  handleAddRound();
+                }
+              }}
               className="text-xs px-3 py-2 rounded-xl font-medium text-white"
-              style={{ backgroundColor: '#2d9ea3' }}
+              style={{ backgroundColor: '#25a52a' }}
             >
               Add Round
             </button>
           )}
-          <Link to={`/leaderboard/${id}`} className="text-sm font-medium hover:underline ml-1" style={{ color: '#2d9ea3' }}>
+          <Link to={`/leaderboard/${id}`} className="text-sm font-medium hover:underline ml-1" style={{ color: '#25a52a' }}>
             View Leaderboard →
           </Link>
         </div>
       </div>
+
+      {showRoundSetup && (
+        <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-[#25a52a]/30 shadow-sm p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-semibold text-gray-900">Add Round {(tournament.rounds || 1) + 1}</h2>
+              <p className="text-xs text-gray-500">Choose the course nine and confirm its par values.</p>
+            </div>
+            <button type="button" onClick={() => setShowRoundSetup(false)} className="text-xs text-gray-500 hover:text-gray-800">Cancel</button>
+          </div>
+          <div className="flex gap-2">
+            {[
+              ['front9', 'Front 9'],
+              ['back9', 'Back 9'],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => {
+                  setRoundNineChoice(value);
+                  setRoundPars(value === 'front9' ? DEFAULT_PARS_18.slice(0, 9) : DEFAULT_PARS_18.slice(9, 18));
+                }}
+                className="px-3 py-2 rounded-xl border text-xs font-medium"
+                style={roundNineChoice === value
+                  ? { backgroundColor: '#25a52a', color: 'white', borderColor: '#25a52a' }
+                  : { backgroundColor: 'white', color: '#4b5563', borderColor: '#e5e7eb' }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-9 gap-1 max-w-xl">
+            {roundPars.map((par, index) => (
+              <label key={index} className="text-center text-[10px] text-gray-500">
+                {roundNineChoice === 'front9' ? index + 1 : index + 10}
+                <input
+                  type="number"
+                  min="3"
+                  max="6"
+                  value={par}
+                  onChange={e => setRoundPars(prev => prev.map((value, i) => i === index ? Number(e.target.value) : value))}
+                  className="mt-1 w-full border border-gray-200 rounded-lg px-1 py-1.5 text-center text-sm"
+                />
+              </label>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={handleAddRound}
+            className="text-xs px-4 py-2 rounded-xl font-medium text-white"
+            style={{ backgroundColor: '#25a52a' }}
+          >
+            Add Round {(tournament.rounds || 1) + 1}
+          </button>
+        </div>
+      )}
 
       {/* Set Cut panel */}
       <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-white/70 shadow-sm p-4 sm:p-5 space-y-3">
@@ -612,7 +678,7 @@ export default function AdminTournament() {
             type="button"
             onClick={handleApplyCut}
             className="text-white px-4 py-2 rounded-xl text-xs font-semibold tracking-wide"
-            style={{ backgroundColor: '#2d9ea3' }}
+            style={{ backgroundColor: '#25a52a' }}
           >
             Apply Cut
           </button>
@@ -728,7 +794,7 @@ export default function AdminTournament() {
                 onClick={handleAutoGenerateDraw}
                 disabled={savingDraw}
                 className="text-white px-4 py-2 rounded-xl text-xs font-medium disabled:opacity-50"
-                style={{ backgroundColor: '#2d9ea3' }}
+                style={{ backgroundColor: '#25a52a' }}
               >
                 {savingDraw ? 'Generating…' : 'Generate & Save Draw'}
               </button>
@@ -836,7 +902,7 @@ export default function AdminTournament() {
                 onClick={assignSelectedToFlight}
                 disabled={selectedIds.length === 0 || savingDraw}
                 className="text-white px-4 py-2 rounded-xl text-xs font-semibold tracking-wide disabled:opacity-40"
-                style={{ backgroundColor: '#2d9ea3' }}
+                style={{ backgroundColor: '#25a52a' }}
               >
                 {savingDraw
                   ? 'Saving…'
@@ -978,7 +1044,7 @@ export default function AdminTournament() {
                             setTeeInput(fl.tee);
                           }}
                           className="text-[11px] font-medium hover:underline"
-                          style={{ color: '#2d9ea3' }}
+                          style={{ color: '#25a52a' }}
                         >
                           Use This Slot
                         </button>
@@ -1157,13 +1223,13 @@ export default function AdminTournament() {
             </div>
             <div className="flex items-center gap-2">
               {saving && (
-                <div className="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: '#2d9ea3', borderTopColor: 'transparent' }} />
+                <div className="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: '#25a52a', borderTopColor: 'transparent' }} />
               )}
               <button
                 onClick={handleSaveAll}
                 disabled={!hasPending || saving}
                 className="text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-40"
-                style={{ backgroundColor: '#2d9ea3' }}
+                style={{ backgroundColor: '#25a52a' }}
               >
                 Save All
               </button>
@@ -1246,7 +1312,7 @@ export default function AdminTournament() {
             type="button"
             onClick={saveWinners}
             disabled={savingWinners}
-            className="min-h-[40px] rounded-xl bg-[#2d9ea3] px-4 text-xs font-semibold uppercase tracking-wider text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="min-h-[40px] rounded-xl bg-[#25a52a] px-4 text-xs font-semibold uppercase tracking-wider text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {savingWinners ? 'Saving…' : 'Save Winners'}
           </button>

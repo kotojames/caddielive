@@ -47,7 +47,7 @@ export default function AdminLogin() {
             value={username}
             onChange={e => setUsername(e.target.value)}
             className="w-full border border-white/20 bg-white/10 backdrop-blur-md rounded-xl px-3.5 py-2.5 text-sm font-normal text-white placeholder-gray-400 focus:outline-none focus:ring-2"
-            style={{ '--tw-ring-color': '#2d9ea3' }}
+            style={{ '--tw-ring-color': '#25a52a' }}
             placeholder="Enter admin username"
             autoComplete="username"
             required
@@ -63,7 +63,7 @@ export default function AdminLogin() {
             value={password}
             onChange={e => setPassword(e.target.value)}
             className="w-full border border-white/20 bg-white/10 backdrop-blur-md rounded-xl px-3.5 py-2.5 text-sm font-normal text-white placeholder-gray-400 focus:outline-none focus:ring-2"
-            style={{ '--tw-ring-color': '#2d9ea3' }}
+            style={{ '--tw-ring-color': '#25a52a' }}
             placeholder="Enter admin password"
             autoComplete="current-password"
             required

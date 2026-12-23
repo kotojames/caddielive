@@ -13,7 +13,7 @@ export default function MobileNav() {
 
   const itemClass = (active) =>
     `flex items-center justify-center min-h-[50px] px-3 text-xs tracking-wider uppercase flex-1 border-t-2 transition-colors ${
-      active ? 'font-semibold border-[#2d9ea3] text-[#2d9ea3]' : 'text-gray-600 font-normal border-transparent'
+      active ? 'font-semibold border-[#25a52a] text-[#25a52a]' : 'text-gray-600 font-normal border-transparent'
     }`;
 
   return (

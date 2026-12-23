@@ -6,7 +6,7 @@ export default function LoginBackdrop({ children }) {
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-10 -left-10 w-44 h-44 rounded-full blur-3xl opacity-35"
-          style={{ backgroundColor: '#2d9ea3' }}
+          style={{ backgroundColor: '#25a52a' }}
         />
         <div
           aria-hidden="true"

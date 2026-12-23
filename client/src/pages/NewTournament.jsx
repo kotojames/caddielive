@@ -4,8 +4,12 @@ import api from '../api';
 import { ALL_HOLES, DEFAULT_PARS_18, DEFAULT_PARS_9 } from '../utils/golf';
 
 function makePars(rounds, holesPerRound) {
-  const base = holesPerRound === 9 ? DEFAULT_PARS_9 : DEFAULT_PARS_18;
-  return Array.from({ length: rounds }, () => [...base]).flat();
+  return Array.from({ length: rounds }, (_, roundIndex) => {
+    if (holesPerRound === 9) {
+      return [...(roundIndex % 2 === 0 ? DEFAULT_PARS_9 : DEFAULT_PARS_18.slice(9, 18))];
+    }
+    return [...DEFAULT_PARS_18];
+  }).flat();
 }
 
 function NineHoleParBlock({ holesSlice, startIndex, pars, onChange }) {
@@ -33,7 +37,7 @@ function NineHoleParBlock({ holesSlice, startIndex, pars, onChange }) {
                   value={pars[idx] ?? h.par}
                   onChange={e => onChange(idx, Number(e.target.value))}
                   className="w-full border border-gray-200 rounded px-1 py-1 text-center text-sm focus:outline-none focus:ring-1"
-                  style={{ '--tw-ring-color': '#2d9ea3' }}
+                  style={{ '--tw-ring-color': '#25a52a' }}
                 />
               </div>
             );
@@ -46,13 +50,19 @@ function NineHoleParBlock({ holesSlice, startIndex, pars, onChange }) {
 
 function RoundParGrid({ roundIndex, holesPerRound, pars, onChange }) {
   const start = roundIndex * holesPerRound;
-  const front = ALL_HOLES.slice(0, Math.min(9, holesPerRound));
-  const back = holesPerRound === 18 ? ALL_HOLES.slice(9, 18) : [];
+  const front = holesPerRound === 9
+    ? (roundIndex % 2 === 0
+      ? ALL_HOLES.slice(0, 9)
+      : ALL_HOLES.slice(9, 18).map((h, i) => ({ ...h, hole: i + 10 })))
+    : ALL_HOLES.slice(0, 9).map((h, i) => ({ ...h, hole: start + i + 1 }));
+  const back = holesPerRound === 18
+    ? ALL_HOLES.slice(9, 18).map((h, i) => ({ ...h, hole: start + 10 + i }))
+    : [];
   const roundSlice = pars.slice(start, start + holesPerRound);
 
   return (
     <div className="mb-5 p-3 rounded-xl border border-gray-100 bg-gray-50/50">
-      <h3 className="text-xs font-semibold tracking-wider uppercase mb-2" style={{ color: '#2d9ea3' }}>
+      <h3 className="text-xs font-semibold tracking-wider uppercase mb-2" style={{ color: '#25a52a' }}>
         Round {roundIndex + 1} — {holesPerRound} Holes
       </h3>
       <NineHoleParBlock holesSlice={front} startIndex={start} pars={pars} onChange={onChange} />
@@ -138,10 +148,10 @@ export default function NewTournament() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border border-white/70 px-5 py-4 mb-5 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-wide" style={{ color: '#2d9ea3' }}>
+        <h1 className="text-2xl font-semibold tracking-wide" style={{ color: '#25a52a' }}>
           New Tournament
         </h1>
-        <Link to="/admin/dashboard" className="text-xs font-medium hover:underline" style={{ color: '#2d9ea3' }}>
+        <Link to="/admin/dashboard" className="text-xs font-medium hover:underline" style={{ color: '#25a52a' }}>
           ← Dashboard
         </Link>
       </div>
@@ -156,7 +166,7 @@ export default function NewTournament() {
               value={form.name}
               onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
               className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2"
-              style={{ '--tw-ring-color': '#2d9ea3' }}
+              style={{ '--tw-ring-color': '#25a52a' }}
               placeholder="e.g. Equity Naro Golf Open"
               required
             />
@@ -258,7 +268,7 @@ export default function NewTournament() {
 
           <div className="flex items-center gap-3 p-3 rounded-lg" style={{ backgroundColor: '#f0fafb' }}>
             <div>
-              <div className="text-sm" style={{ color: '#2d9ea3' }}>
+              <div className="text-sm" style={{ color: '#25a52a' }}>
                 <strong>{rounds}</strong> round{rounds > 1 ? 's' : ''} ·{' '}
                 <strong>{totalHoles}</strong> holes · Par <strong>{totalPar}</strong>
               </div>
@@ -287,7 +297,7 @@ export default function NewTournament() {
             type="submit"
             disabled={loading}
             className="w-full text-white py-3 rounded-xl tracking-widest uppercase text-sm font-medium transition-opacity disabled:opacity-50 hover:opacity-90"
-            style={{ backgroundColor: '#2d9ea3' }}
+            style={{ backgroundColor: '#25a52a' }}
           >
             {loading ? 'Creating…' : 'Create Tournament'}
           </button>

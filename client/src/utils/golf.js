@@ -75,9 +75,12 @@ export function formatHandicap(hcp) {
   return n < 0 ? `+${Math.abs(n)}` : `${n}`;
 }
 
-export function calcNetStrokes(strokes, handicap, si) {
+export function calcNetStrokes(strokes, handicap, si, handicapType = 'subtract') {
   if (!strokes) return null;
-  return Math.max(1, strokes - getShotsReceived(handicap, si));
+  const hcp = Number(handicap) || 0;
+  const rawShots = getShotsReceived(Math.abs(hcp), si);
+  const shots = handicapType === 'add' ? -rawShots : (hcp < 0 ? -rawShots : rawShots);
+  return Math.max(1, strokes - shots);
 }
 
 export function stablefordPoints(strokes, par) {

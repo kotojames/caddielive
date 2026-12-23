@@ -239,7 +239,7 @@ export default function ScorerPortal() {
               onChange={e => setUsername(e.target.value)}
               placeholder="Enter your USERNAME"
               className="w-full border border-white/20 bg-white/10 backdrop-blur-md rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2"
-              style={{ '--tw-ring-color': '#2d9ea3' }}
+              style={{ '--tw-ring-color': '#25a52a' }}
               required
             />
           </div>
@@ -251,7 +251,7 @@ export default function ScorerPortal() {
               onChange={e => setPin(e.target.value)}
               placeholder="Enter your PIN"
               className="w-full border border-white/20 bg-white/10 backdrop-blur-md rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2"
-              style={{ '--tw-ring-color': '#2d9ea3' }}
+              style={{ '--tw-ring-color': '#25a52a' }}
               required
             />
           </div>
@@ -262,7 +262,7 @@ export default function ScorerPortal() {
             type="submit"
             disabled={loggingIn}
             className="w-full text-white py-3 rounded-xl font-semibold text-sm tracking-wider uppercase shadow-lg transition-opacity hover:opacity-90 disabled:opacity-50"
-            style={{ backgroundColor: '#2d9ea3' }}
+            style={{ backgroundColor: '#25a52a' }}
           >
             {loggingIn ? 'Signing in…' : 'Sign In as Scorer'}
           </button>
@@ -303,7 +303,7 @@ export default function ScorerPortal() {
       {/* Header */}
       <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-white/70 shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold" style={{ color: '#2d9ea3' }}>
+          <div className="text-xs uppercase tracking-wider font-semibold" style={{ color: '#25a52a' }}>
             Scorer Station · {scorer.username}
           </div>
           <h1 className="text-xl font-semibold text-gray-900">{scorer.name}</h1>
@@ -326,7 +326,7 @@ export default function ScorerPortal() {
             ) : null}
           </div>
           {selectedTid && (
-            <Link to={`/leaderboard/${selectedTid}`} className="text-xs font-medium hover:underline" style={{ color: '#2d9ea3' }}>
+            <Link to={`/leaderboard/${selectedTid}`} className="text-xs font-medium hover:underline" style={{ color: '#25a52a' }}>
               Live Board →
             </Link>
           )}

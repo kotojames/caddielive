@@ -25,7 +25,7 @@ const printStyles = `
 }
 `;
 
-function ScoreRow({ holeData, scoreMap, showNet, handicap, format, teeGender, roundLabel }) {
+function ScoreRow({ holeData, scoreMap, showNet, handicap, handicapType, format, teeGender, roundLabel }) {
   const totStrokes = holeData.reduce((s, h) => s + (scoreMap[h.hole] || 0), 0);
   const totPar     = holeData.reduce((s, h) => s + h.par, 0);
   const totPts = format === 'stableford'
@@ -122,7 +122,7 @@ function ScoreRow({ holeData, scoreMap, showNet, handicap, format, teeGender, ro
         <tr className="bg-blue-50 text-xs border-b border-blue-100">
           <td className="px-3 py-1.5 text-blue-600 uppercase tracking-wider font-medium border border-blue-200">Net</td>
           {holeData.map(h => {
-            const net = calcNetStrokes(scoreMap[h.hole], handicap, h.si);
+            const net = calcNetStrokes(scoreMap[h.hole], handicap, h.si, handicapType);
             return (
               <td key={h.hole} className="px-1 py-1.5 text-center text-blue-700 border border-blue-100">
                 {net !== null ? net : '—'}
@@ -130,7 +130,7 @@ function ScoreRow({ holeData, scoreMap, showNet, handicap, format, teeGender, ro
             );
           })}
           <td className="px-3 py-1.5 text-center font-semibold text-blue-700 border border-blue-100">
-            {holeData.reduce((s, h) => s + (calcNetStrokes(scoreMap[h.hole], handicap, h.si) || 0), 0) || '—'}
+            {holeData.reduce((s, h) => s + (calcNetStrokes(scoreMap[h.hole], handicap, h.si, handicapType) || 0), 0) || '—'}
           </td>
         </tr>
       )}
@@ -183,6 +183,7 @@ export default function Scorecard() {
   const rounds = tournament.rounds || 1;
   const format = tournament.format || 'stroke';
   const hcp = player.handicap || 0;
+  const handicapType = player.handicap_type || 'subtract';
 
   // Each round is always 9 holes:
   // Round 1 (index 0) = Front 9  → holes 1–9  (COURSE.front9)
@@ -232,7 +233,7 @@ export default function Scorecard() {
       <div className="max-w-5xl mx-auto">
         <div className="mb-6 bg-white/90 backdrop-blur-md rounded-2xl border border-white/70 shadow-sm p-4 sm:p-5 flex flex-wrap items-start justify-between gap-4 print:bg-white print:border-0 print:shadow-none print:p-0">
           <div>
-            <Link to={`/leaderboard/${tournamentId}`} className="text-xs tracking-wider no-print hover:underline" style={{ color: '#2d9ea3' }}>
+            <Link to={`/leaderboard/${tournamentId}`} className="text-xs tracking-wider no-print hover:underline" style={{ color: '#25a52a' }}>
               ← Leaderboard
             </Link>
             <div className="mt-2 flex items-center gap-3">
@@ -263,7 +264,7 @@ export default function Scorecard() {
                   key={v}
                   onClick={() => setTeeGender(v)}
                   className="px-3 py-1.5 font-medium transition-colors"
-                  style={teeGender === v ? { backgroundColor: '#2d9ea3', color: 'white' } : { color: '#6b7280' }}
+                  style={teeGender === v ? { backgroundColor: '#25a52a', color: 'white' } : { color: '#6b7280' }}
                 >
                   {l}
                 </button>
@@ -275,7 +276,7 @@ export default function Scorecard() {
                 className="text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors"
                 style={
                   showNet
-                    ? { borderColor: '#2d9ea3', color: '#2d9ea3', backgroundColor: '#f0fafb' }
+                    ? { borderColor: '#25a52a', color: '#25a52a', backgroundColor: '#f0fafb' }
                     : { borderColor: '#d1d5db', color: '#9ca3af' }
                 }
               >
@@ -285,7 +286,7 @@ export default function Scorecard() {
             <button
               onClick={() => window.print()}
               className="text-xs font-medium px-4 py-2 rounded-lg text-white transition-opacity hover:opacity-90"
-              style={{ backgroundColor: '#2d9ea3' }}
+              style={{ backgroundColor: '#25a52a' }}
             >
               Print Scorecard
             </button>
@@ -307,7 +308,7 @@ export default function Scorecard() {
             >
               <div
                 className="text-2xl font-semibold"
-                style={{ color: totalStrokes < playedPar ? '#dc2626' : totalStrokes === playedPar ? '#2d9ea3' : '#d97706' }}
+                style={{ color: totalStrokes < playedPar ? '#dc2626' : totalStrokes === playedPar ? '#25a52a' : '#d97706' }}
               >
                 {toParTotal}
               </div>
@@ -388,6 +389,7 @@ export default function Scorecard() {
                       scoreMap={scoreMap}
                       showNet={showNet}
                       handicap={hcp}
+                      handicapType={handicapType}
                       format={format}
                       teeGender={teeGender}
                       roundLabel={`SCORE`}

@@ -63,7 +63,7 @@ function HoleSelector({ selected, onChange }) {
               className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
                 active ? 'text-gray-900 border-transparent' : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-100'
               }`}
-              style={active ? { backgroundColor: '#85d3d7' } : {}}
+              style={active ? { backgroundColor: '#25a52a', color: 'white' } : {}}
               title={`Front ${h} & Back ${h + 9}`}
             >
               H{h} / H{h + 9}
@@ -352,7 +352,7 @@ export default function AdminDashboard() {
           >
             ← Back
           </Link>
-          <h1 className="text-2xl font-semibold tracking-wide" style={{ color: '#2d9ea3' }}>
+          <h1 className="text-2xl font-semibold tracking-wide" style={{ color: '#25a52a' }}>
             Admin Dashboard
           </h1>
         </div>
@@ -366,7 +366,7 @@ export default function AdminDashboard() {
           <Link
             to="/admin/tournament/new"
             className="text-gray-900 px-4 py-2 rounded-xl text-sm font-medium transition-opacity hover:opacity-90"
-            style={{ backgroundColor: '#2d9ea3' }}
+            style={{ backgroundColor: '#25a52a' }}
           >
             + New Tournament
           </Link>
@@ -395,7 +395,7 @@ export default function AdminDashboard() {
 
         {/* Add Scorer Form */}
         <form onSubmit={handleAddScorer} className="border border-gray-200 rounded-2xl p-4 mb-5 bg-gray-50 space-y-3">
-          <div className="text-xs tracking-widest uppercase font-medium" style={{ color: '#2d9ea3' }}>
+          <div className="text-xs tracking-widest uppercase font-medium" style={{ color: '#25a52a' }}>
             Add Scorer Account
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -404,7 +404,7 @@ export default function AdminDashboard() {
               onChange={e => setNewScorer(s => ({ ...s, name: e.target.value }))}
               placeholder="Account Name"
               className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2"
-              style={{ '--tw-ring-color': '#2d9ea3' }}
+              style={{ '--tw-ring-color': '#25a52a' }}
               required
             />
             <input
@@ -412,7 +412,7 @@ export default function AdminDashboard() {
               onChange={e => setNewScorer(s => ({ ...s, username: e.target.value }))}
               placeholder="Username"
               className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2"
-              style={{ '--tw-ring-color': '#2d9ea3' }}
+              style={{ '--tw-ring-color': '#25a52a' }}
               required
             />
             <input
@@ -420,7 +420,7 @@ export default function AdminDashboard() {
               onChange={e => setNewScorer(s => ({ ...s, pin: e.target.value }))}
               placeholder="Password"
               className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2"
-              style={{ '--tw-ring-color': '#2d9ea3' }}
+              style={{ '--tw-ring-color': '#25a52a' }}
               required
             />
           </div>
@@ -476,7 +476,7 @@ export default function AdminDashboard() {
                       onChange={holes => setEditingScorer(es => ({ ...es, assignedHoles: holes }))}
                     />
                     <div className="flex gap-2">
-                      <button type="submit" className="text-gray-900 px-3 py-1.5 rounded-lg text-xs" style={{ backgroundColor: '#2d9ea3' }}>
+                      <button type="submit" className="text-gray-900 px-3 py-1.5 rounded-lg text-xs" style={{ backgroundColor: '#25a52a' }}>
                         Save
                       </button>
                       <button type="button" onClick={() => setEditingScorer(null)} className="text-gray-400 hover:text-gray-700 text-xs px-2">
@@ -550,7 +550,7 @@ export default function AdminDashboard() {
               onChange={e => setTournamentSearch(e.target.value)}
               placeholder="Search tournaments…"
               className="pl-3 pr-8 py-1.5 border border-gray-200 rounded-lg text-sm bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2"
-              style={{ '--tw-ring-color': '#2d9ea3' }}
+              style={{ '--tw-ring-color': '#25a52a' }}
             />
             {tournamentSearch && (
               <button
@@ -627,7 +627,7 @@ export default function AdminDashboard() {
                       <button
                         type="submit"
                         className="text-gray-900 px-4 py-1.5 rounded-lg text-xs font-medium"
-                        style={{ backgroundColor: '#2d9ea3' }}
+                        style={{ backgroundColor: '#25a52a' }}
                       >
                         Save Changes
                       </button>
@@ -658,11 +658,11 @@ export default function AdminDashboard() {
                         className={`text-xs px-2 py-0.5 rounded-full ${
                           t.status === 'active' ? 'text-gray-900' : 'bg-gray-50 text-gray-500'
                         }`}
-                        style={t.status === 'active' ? { backgroundColor: '#2d9ea3' } : {}}
+                        style={t.status === 'active' ? { backgroundColor: '#25a52a' } : {}}
                       >
                         {t.status === 'active' ? 'Live' : 'Done'}
                       </span>
-                      <Link to={`/admin/tournament/${t.id}`} className="text-sm hover:underline font-medium" style={{ color: '#2d9ea3' }}>
+                      <Link to={`/admin/tournament/${t.id}`} className="text-sm hover:underline font-medium" style={{ color: '#25a52a' }}>
                         Manage
                       </Link>
                       <button
@@ -678,7 +678,7 @@ export default function AdminDashboard() {
                           Complete
                         </button>
                       ) : (
-                        <button onClick={() => setStatus(t.id, 'active')} className="text-xs hover:underline" style={{ color: '#2d9ea3' }}>
+                        <button onClick={() => setStatus(t.id, 'active')} className="text-xs hover:underline" style={{ color: '#25a52a' }}>
                           Reactivate
                         </button>
                       )}
@@ -709,7 +709,7 @@ export default function AdminDashboard() {
               onChange={e => setPlayerSearch(e.target.value)}
               placeholder="Search players…"
               className="pl-3 pr-8 py-1.5 border border-gray-200 rounded-lg text-sm bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2"
-              style={{ '--tw-ring-color': '#2d9ea3' }}
+              style={{ '--tw-ring-color': '#25a52a' }}
             />
             {playerSearch && (
               <button
@@ -724,7 +724,7 @@ export default function AdminDashboard() {
 
         {/* Add player form */}
         <div className="border border-gray-200 rounded-2xl p-4 mb-5 bg-gray-50">
-          <p className="text-xs tracking-widest uppercase mb-3 font-medium" style={{ color: '#2d9ea3' }}>
+          <p className="text-xs tracking-widest uppercase mb-3 font-medium" style={{ color: '#25a52a' }}>
             Add New Player
           </p>
           <form onSubmit={addPlayer}>
@@ -734,7 +734,7 @@ export default function AdminDashboard() {
                 onChange={e => setNewPlayer(p => ({ ...p, name: e.target.value }))}
                 placeholder="Full name"
                 className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2"
-                style={{ '--tw-ring-color': '#2d9ea3' }}
+                style={{ '--tw-ring-color': '#25a52a' }}
                 required
               />
               <div className="flex gap-1">
@@ -747,7 +747,7 @@ export default function AdminDashboard() {
                   onChange={e => setNewPlayer(p => ({ ...p, handicap: e.target.value }))}
                   placeholder="Handicap"
                   className="flex-1 border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2"
-                  style={{ '--tw-ring-color': '#2d9ea3' }}
+                  style={{ '--tw-ring-color': '#25a52a' }}
                 />
                 {/* − subtract (normal) or + add (penalty) toggle */}
                 <div className="flex rounded-xl border border-gray-200 overflow-hidden text-xs shrink-0">
@@ -757,7 +757,7 @@ export default function AdminDashboard() {
                     onClick={() => setNewPlayer(p => ({ ...p, handicap_type: 'subtract' }))}
                     className="px-2.5 py-1 font-bold transition-colors"
                     style={newPlayer.handicap_type !== 'add'
-                      ? { backgroundColor: '#2d9ea3', color: 'white' }
+                      ? { backgroundColor: '#25a52a', color: 'white' }
                       : { color: '#6b7280', backgroundColor: 'white' }}
                   >−</button>
                   <button
@@ -814,7 +814,7 @@ export default function AdminDashboard() {
             <button
               type="submit"
               className="w-full text-gray-900 py-2.5 rounded-xl text-sm tracking-wider uppercase font-medium transition-opacity hover:opacity-90"
-              style={{ backgroundColor: '#2d9ea3' }}
+              style={{ backgroundColor: '#25a52a' }}
             >
               + Add {newPlayer.gender === 'female' ? 'Lady' : 'Male'} Player
             </button>
@@ -855,7 +855,7 @@ export default function AdminDashboard() {
                       onClick={() => setEditingPlayer(ep => ({ ...ep, handicap_type: 'subtract' }))}
                       className="px-1.5 py-1 font-bold transition-colors"
                       style={(editingPlayer.handicap_type || 'subtract') !== 'add'
-                        ? { backgroundColor: '#2d9ea3', color: 'white' }
+                        ? { backgroundColor: '#25a52a', color: 'white' }
                         : { color: '#6b7280', backgroundColor: 'white' }}>−</button>
                     <button type="button"
                       title="Add handicap (penalty)"
@@ -879,7 +879,7 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={() => setEditingPlayer(ep => ({ ...ep, gender: 'male' }))}
                       className="px-2 py-1"
-                      style={editingPlayer.gender === 'male' ? { backgroundColor: '#2d9ea3', color: 'white' } : { color: '#9ca3af' }}
+                      style={editingPlayer.gender === 'male' ? { backgroundColor: '#25a52a', color: 'white' } : { color: '#9ca3af' }}
                     >
                       M
                     </button>
@@ -892,7 +892,7 @@ export default function AdminDashboard() {
                       F
                     </button>
                   </div>
-                  <button type="submit" className="text-gray-900 px-3 py-1 rounded-lg text-xs" style={{ backgroundColor: '#2d9ea3' }}>
+                  <button type="submit" className="text-gray-900 px-3 py-1 rounded-lg text-xs" style={{ backgroundColor: '#25a52a' }}>
                     Save
                   </button>
                   <button type="button" onClick={() => setEditingPlayer(null)} className="text-gray-400 hover:text-gray-700 text-xs px-1">
@@ -1020,7 +1020,7 @@ export default function AdminDashboard() {
 
         {/* Add admin form */}
         <div className="border border-gray-100 rounded-2xl p-4 mb-5" style={{ backgroundColor: '#f8fdfd' }}>
-          <p className="text-xs font-light tracking-widest uppercase mb-3" style={{ color: '#2d9ea3' }}>Add New Admin</p>
+          <p className="text-xs font-light tracking-widest uppercase mb-3" style={{ color: '#25a52a' }}>Add New Admin</p>
           <form onSubmit={async e => {
             e.preventDefault();
             try {
@@ -1057,7 +1057,7 @@ export default function AdminDashboard() {
             </div>
             <button type="submit"
               className="text-white px-6 py-2.5 rounded-xl text-sm font-light tracking-wider uppercase transition-opacity hover:opacity-80"
-              style={{ backgroundColor: '#2d9ea3' }}>
+              style={{ backgroundColor: '#25a52a' }}>
               + Add Admin
             </button>
           </form>
@@ -1093,13 +1093,13 @@ export default function AdminDashboard() {
                     className="w-40 border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-light"
                     placeholder="New password (optional)"
                   />
-                  <button type="submit" className="text-white px-3 py-1.5 rounded-lg text-xs font-light" style={{ backgroundColor: '#2d9ea3' }}>Save</button>
+                  <button type="submit" className="text-white px-3 py-1.5 rounded-lg text-xs font-light" style={{ backgroundColor: '#25a52a' }}>Save</button>
                   <button type="button" onClick={() => setEditingAdmin(null)} className="text-gray-400 hover:text-gray-600 text-xs px-2">Cancel</button>
                 </form>
               ) : (
                 <div className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium" style={{ backgroundColor: '#2d9ea3' }}>
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium" style={{ backgroundColor: '#25a52a' }}>
                       {a.name[0].toUpperCase()}
                     </div>
                     <div>

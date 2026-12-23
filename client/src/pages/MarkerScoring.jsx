@@ -155,7 +155,7 @@ export default function MarkerScoring() {
             onChange={e => setPin(e.target.value)}
             placeholder="Enter Marker PIN"
             className="w-full border border-white/20 bg-white/10 backdrop-blur-md rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2"
-            style={{ '--tw-ring-color': '#2d9ea3' }}
+            style={{ '--tw-ring-color': '#25a52a' }}
             required
           />
           {pinError && <p className="text-xs text-red-300">{pinError}</p>}
@@ -163,7 +163,7 @@ export default function MarkerScoring() {
             type="submit"
             disabled={unlocking}
             className="w-full py-3 rounded-xl text-white text-sm font-semibold tracking-wider uppercase shadow-lg disabled:opacity-50"
-            style={{ backgroundColor: '#2d9ea3' }}
+            style={{ backgroundColor: '#25a52a' }}
           >
             {unlocking ? 'Verifying…' : 'Unlock Mobile Scoring'}
           </button>
@@ -181,7 +181,7 @@ export default function MarkerScoring() {
     <div className="max-w-lg mx-auto pb-20">
       <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-white/70 shadow-sm p-4 flex items-center justify-between mb-4">
         <div>
-          <Link to={`/leaderboard/${id}`} className="text-xs hover:underline" style={{ color: '#2d9ea3' }}>
+          <Link to={`/leaderboard/${id}`} className="text-xs hover:underline" style={{ color: '#25a52a' }}>
             ← Live Leaderboard
           </Link>
           <h1 className="text-xl font-semibold text-gray-900 mt-0.5">{tournament.name}</h1>
@@ -224,7 +224,7 @@ export default function MarkerScoring() {
                   ? 'text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
-              style={selectedHole === h ? { backgroundColor: '#2d9ea3' } : {}}
+              style={selectedHole === h ? { backgroundColor: '#25a52a' } : {}}
             >
               {h}
             </button>
@@ -308,7 +308,7 @@ export default function MarkerScoring() {
           onClick={handleSave}
           disabled={pendingCount === 0 || saving}
           className="flex-1 py-3 rounded-xl text-white text-sm font-medium disabled:opacity-40"
-          style={{ backgroundColor: '#2d9ea3' }}
+          style={{ backgroundColor: '#25a52a' }}
         >
           {saving ? 'Saving…' : pendingCount > 0 ? `Save ${pendingCount} Change${pendingCount > 1 ? 's' : ''}` : 'All Saved'}
         </button>

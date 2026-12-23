@@ -18,7 +18,7 @@ export default function Header() {
         <Link
           to="/"
           className="text-sm font-semibold tracking-[0.16em] uppercase hover:opacity-80 transition-opacity"
-          style={{ color: '#1e8e92' }}
+          style={{ color: '#25a52a' }}
         >
           Live Scoring
         </Link>
@@ -28,7 +28,7 @@ export default function Header() {
           <Link
             to="/"
             className="text-sm font-medium tracking-wider uppercase transition-colors hover:opacity-70"
-            style={{ color: '#2d9ea3', letterSpacing: '0.1em' }}
+            style={{ color: '#25a52a', letterSpacing: '0.1em' }}
           >
             Tournaments
           </Link>
@@ -37,7 +37,7 @@ export default function Header() {
               <Link
                 to="/scorer"
                 className="text-sm font-medium tracking-wider uppercase transition-colors hover:opacity-70"
-                style={{ color: '#2d9ea3', letterSpacing: '0.1em' }}
+                style={{ color: '#25a52a', letterSpacing: '0.1em' }}
               >
                 Scorer
               </Link>
@@ -46,7 +46,7 @@ export default function Header() {
                 className="text-sm font-medium tracking-wider uppercase px-4 py-2 rounded-xl transition-opacity hover:opacity-90"
                 style={{
                   color: 'white',
-                  backgroundColor: '#2d9ea3',
+                  backgroundColor: '#25a52a',
                   letterSpacing: '0.1em',
                 }}
               >
@@ -60,7 +60,7 @@ export default function Header() {
         <button
           type="button"
           className="md:hidden w-11 h-11 flex items-center justify-center rounded-xl text-2xl focus:outline-none active:bg-gray-100"
-          style={{ color: '#2d9ea3' }}
+          style={{ color: '#25a52a' }}
           onClick={() => setMenuOpen(o => !o)}
           aria-label="Toggle menu"
         >
@@ -74,7 +74,7 @@ export default function Header() {
           <Link
             to="/"
             className="text-sm font-medium tracking-widest uppercase py-3 px-2 rounded-lg active:bg-gray-50"
-            style={{ color: '#2d9ea3' }}
+            style={{ color: '#25a52a' }}
             onClick={() => setMenuOpen(false)}
           >
             Tournaments
@@ -84,7 +84,7 @@ export default function Header() {
               <Link
                 to="/scorer"
                 className="text-sm font-medium tracking-widest uppercase py-3 px-2 rounded-lg active:bg-gray-50"
-                style={{ color: '#2d9ea3' }}
+                style={{ color: '#25a52a' }}
                 onClick={() => setMenuOpen(false)}
               >
                 Scorer Portal
@@ -92,7 +92,7 @@ export default function Header() {
               <Link
                 to="/admin"
                 className="text-sm font-medium tracking-widest uppercase py-3 px-2 rounded-lg active:bg-gray-50"
-                style={{ color: '#2d9ea3' }}
+                style={{ color: '#25a52a' }}
                 onClick={() => setMenuOpen(false)}
               >
                 Admin

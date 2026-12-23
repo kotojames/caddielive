@@ -72,7 +72,7 @@ function TournamentCard({ t }) {
               className={`inline-flex items-center gap-1.5 text-[11px] px-3 py-0.5 rounded-full font-medium tracking-wider uppercase ${
                 isLive ? 'text-white' : 'bg-gray-100 text-gray-600'
               }`}
-              style={isLive ? { backgroundColor: '#2d9ea3' } : {}}
+              style={isLive ? { backgroundColor: '#25a52a' } : {}}
             >
               {isLive && <span className="w-1.5 h-1.5 rounded-full bg-emerald-200 animate-pulse" />}
               {isLive ? 'Live' : 'Completed'}
@@ -112,10 +112,10 @@ function TournamentCard({ t }) {
               to={`/live/${t.id}`}
               className={`inline-flex items-center justify-center min-h-[42px] text-xs font-medium tracking-[0.12em] uppercase px-5 py-2 rounded-xl border transition-opacity shrink-0 ${
                 isLive
-                  ? 'text-white border-[#23777a] hover:brightness-110'
+                  ? 'text-white border-[#25a52a] hover:brightness-110'
                   : 'border-gray-200 text-gray-700 hover:bg-gray-50'
               }`}
-              style={isLive ? { backgroundColor: '#2d9ea3' } : {}}
+              style={isLive ? { backgroundColor: '#25a52a' } : {}}
             >
               {isLive ? 'View Live Board →' : 'View Results →'}
             </Link>
@@ -170,7 +170,7 @@ export default function Home() {
             <img src="/logo.png" alt="MaryLouise Golf Club" className="h-12 sm:h-14 w-auto mx-auto" />
           </div>
 
-          <p className="poster-live text-[11px] font-medium tracking-[0.24em] uppercase text-[#23777a] mb-2">
+          <p className="poster-live text-[11px] font-medium tracking-[0.24em] uppercase text-[#25a52a] mb-2">
             Live Scoring
           </p>
           <div className="text-[#062829]">

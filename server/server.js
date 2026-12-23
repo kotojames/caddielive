@@ -354,7 +354,7 @@ async function computeLeaderboard(tournamentId) {
       const si = DEFAULT_SI_18[idx18];
       // For 'add' type: shots are ADDED to score (penalty), so flip the sign
       const rawShots = getShotsReceived(Math.abs(hcp), si);
-      const shots = hcpType === 'add' ? -rawShots : rawShots;
+      const shots = hcpType === 'add' ? -rawShots : (hcp < 0 ? -rawShots : rawShots);
       const net = Math.max(1, s.strokes - shots);
       totalStrokes += s.strokes; netStrokes += net; totalPar += holePar;
       const diff = s.strokes - holePar;
@@ -649,10 +649,19 @@ app.post('/api/tournaments/:id/rounds', requireAuth, async (req, res) => {
     await dbRun('UPDATE tournaments SET rounds = ?, holes = ? WHERE id = ?', [newRounds, newHoles, req.params.id]);
 
     const bodyPars = Array.isArray(req.body?.pars) ? req.body.pars : null;
+    const courseNine = req.body?.courseNine === 'front9' ? 'front9' : 'back9';
     for (let hole = oldHoles + 1; hole <= newHoles; hole++) {
       const offset = hole - oldHoles - 1;
       const supplied = bodyPars ? bodyPars[offset] : undefined;
-      const par = supplied !== undefined && supplied !== null ? (Number(supplied) || 4) : DEFAULT_PARS_18[(hole - 1) % 18];
+      let par;
+      if (supplied !== undefined && supplied !== null) {
+        par = Number(supplied) || 4;
+      } else if (hpr === 9) {
+        const courseOffset = courseNine === 'front9' ? 0 : 9;
+        par = DEFAULT_PARS_18[courseOffset + (offset % 9)];
+      } else {
+        par = DEFAULT_PARS_18[(hole - 1) % 18];
+      }
       await dbRun('INSERT OR REPLACE INTO pars (tournament_id, hole, par) VALUES (?, ?, ?)', [req.params.id, hole, par]);
     }
 
