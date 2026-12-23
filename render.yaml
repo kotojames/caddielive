@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: longe-live
+    name: crazygolf-kwaacha
     runtime: node
     plan: starter
     buildCommand: npm run install:all && npm run build
