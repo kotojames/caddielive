@@ -110,7 +110,7 @@ export default function AdminDashboard() {
   const [newAdminForm, setNewAdminForm] = useState({ name: '', username: '', password: '' });
   const [editingAdmin, setEditingAdmin] = useState(null);
 
-  const [newPlayer, setNewPlayer] = useState({ name: '', handicap: '', gender: 'male', country: 'UG' });
+  const [newPlayer, setNewPlayer] = useState({ name: '', handicap: '', gender: 'male', country: 'UG', handicap_type: 'subtract' });
   const [newScorer, setNewScorer] = useState({ name: '', username: '', pin: '', assignedHoles: [1, 2, 3] });
 
   const [playerSearch, setPlayerSearch] = useState('');
@@ -197,7 +197,7 @@ export default function AdminDashboard() {
     try {
       const r = await api.post('/players', { ...newPlayer, handicap: parseFloat(newPlayer.handicap) || 0 });
       setPlayers(prev => [...prev, r.data]);
-      setNewPlayer({ name: '', handicap: '', gender: 'male', country: 'UG' });
+      setNewPlayer({ name: '', handicap: '', gender: 'male', country: 'UG', handicap_type: 'subtract' });
     } catch (err) {
       alert('Error: ' + (err.response?.data?.error || err.message));
     }
@@ -295,6 +295,7 @@ export default function AdminDashboard() {
         handicap: parseFloat(editingPlayer.handicap) || 0,
         gender: editingPlayer.gender || 'male',
         country: editingPlayer.country || 'UG',
+        handicap_type: editingPlayer.handicap_type || 'subtract',
       });
       setPlayers(prev => prev.map(p => (p.id === editingPlayer.id ? { ...p, ...r.data } : p)));
       setEditingPlayer(null);
@@ -736,17 +737,40 @@ export default function AdminDashboard() {
                 style={{ '--tw-ring-color': '#2d9ea3' }}
                 required
               />
-              <input
-                type="number"
-                min="-10"
-                max="54"
-                step="0.1"
-                value={newPlayer.handicap}
-                onChange={e => setNewPlayer(p => ({ ...p, handicap: e.target.value }))}
-                placeholder="Handicap (use - for plus, e.g. -2)"
-                className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2"
-                style={{ '--tw-ring-color': '#2d9ea3' }}
-              />
+              <div className="flex gap-1">
+                <input
+                  type="number"
+                  min="0"
+                  max="54"
+                  step="0.1"
+                  value={newPlayer.handicap}
+                  onChange={e => setNewPlayer(p => ({ ...p, handicap: e.target.value }))}
+                  placeholder="Handicap"
+                  className="flex-1 border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2"
+                  style={{ '--tw-ring-color': '#2d9ea3' }}
+                />
+                {/* − subtract (normal) or + add (penalty) toggle */}
+                <div className="flex rounded-xl border border-gray-200 overflow-hidden text-xs shrink-0">
+                  <button
+                    type="button"
+                    title="Handicap subtracted from score (normal)"
+                    onClick={() => setNewPlayer(p => ({ ...p, handicap_type: 'subtract' }))}
+                    className="px-2.5 py-1 font-bold transition-colors"
+                    style={newPlayer.handicap_type !== 'add'
+                      ? { backgroundColor: '#2d9ea3', color: 'white' }
+                      : { color: '#6b7280', backgroundColor: 'white' }}
+                  >−</button>
+                  <button
+                    type="button"
+                    title="Handicap added to score (penalty)"
+                    onClick={() => setNewPlayer(p => ({ ...p, handicap_type: 'add' }))}
+                    className="px-2.5 py-1 font-bold transition-colors"
+                    style={newPlayer.handicap_type === 'add'
+                      ? { backgroundColor: '#dc2626', color: 'white' }
+                      : { color: '#6b7280', backgroundColor: 'white' }}
+                  >+</button>
+                </div>
+              </div>
               <select
                 value={newPlayer.country}
                 onChange={e => setNewPlayer(p => ({ ...p, country: e.target.value }))}
@@ -816,14 +840,31 @@ export default function AdminDashboard() {
                   />
                   <input
                     type="number"
-                    min="-10"
+                    min="0"
                     max="54"
                     step="0.1"
                     value={editingPlayer.handicap}
                     onChange={e => setEditingPlayer(ep => ({ ...ep, handicap: e.target.value }))}
-                    className="w-16 border border-gray-200 rounded-lg px-2 py-1 text-sm bg-white text-gray-900"
+                    className="w-14 border border-gray-200 rounded-lg px-2 py-1 text-sm bg-white text-gray-900"
                     placeholder="HCP"
                   />
+                  {/* −/+ toggle for edit form */}
+                  <div className="flex rounded border border-gray-200 overflow-hidden text-xs">
+                    <button type="button"
+                      title="Subtract handicap (normal)"
+                      onClick={() => setEditingPlayer(ep => ({ ...ep, handicap_type: 'subtract' }))}
+                      className="px-1.5 py-1 font-bold transition-colors"
+                      style={(editingPlayer.handicap_type || 'subtract') !== 'add'
+                        ? { backgroundColor: '#2d9ea3', color: 'white' }
+                        : { color: '#6b7280', backgroundColor: 'white' }}>−</button>
+                    <button type="button"
+                      title="Add handicap (penalty)"
+                      onClick={() => setEditingPlayer(ep => ({ ...ep, handicap_type: 'add' }))}
+                      className="px-1.5 py-1 font-bold transition-colors"
+                      style={(editingPlayer.handicap_type || 'subtract') === 'add'
+                        ? { backgroundColor: '#dc2626', color: 'white' }
+                        : { color: '#6b7280', backgroundColor: 'white' }}>+</button>
+                  </div>
                   <select
                     value={editingPlayer.country}
                     onChange={e => setEditingPlayer(ep => ({ ...ep, country: e.target.value }))}
@@ -909,7 +950,12 @@ export default function AdminDashboard() {
                           </>
                         ) : (
                           <>
-                            <span className="text-xs text-gray-400">HCP {formatHandicap(p.handicap ?? 0)}</span>
+                            <span className="text-xs text-gray-400">
+                              HCP {formatHandicap(p.handicap ?? 0)}
+                              {p.handicap_type === 'add' && (
+                                <span className="ml-1 text-[10px] px-1 py-0.5 rounded bg-red-50 text-red-600 font-medium">+added</span>
+                              )}
+                            </span>
                             <button
                               type="button"
                               onClick={() => setHcpEdit({ id: p.id, value: p.handicap ?? 0 })}
@@ -945,6 +991,7 @@ export default function AdminDashboard() {
                           handicap: p.handicap,
                           gender: p.gender || 'male',
                           country: p.country || 'UG',
+                          handicap_type: p.handicap_type || 'subtract',
                         })
                       }
                       className="text-sky-700 hover:underline text-xs px-1"

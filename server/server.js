@@ -88,7 +88,8 @@ async function initDb() {
       gender TEXT DEFAULT 'male',
       country TEXT DEFAULT 'UG',
       club TEXT,
-      is_locked INTEGER DEFAULT 0
+      is_locked INTEGER DEFAULT 0,
+      handicap_type TEXT DEFAULT 'subtract'
     )`,
     `CREATE TABLE IF NOT EXISTS tournament_players (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -173,6 +174,7 @@ async function initDb() {
     `ALTER TABLE players ADD COLUMN country TEXT DEFAULT 'UG'`,
     `ALTER TABLE players ADD COLUMN club TEXT`,
     `ALTER TABLE players ADD COLUMN is_locked INTEGER DEFAULT 0`,
+    `ALTER TABLE players ADD COLUMN handicap_type TEXT DEFAULT 'subtract'`,
     `ALTER TABLE tournament_players ADD COLUMN tee TEXT DEFAULT '1'`,
     `ALTER TABLE tournament_players ADD COLUMN group_name TEXT`,
     `ALTER TABLE tournament_players ADD COLUMN status TEXT DEFAULT 'active'`,
@@ -271,7 +273,7 @@ function requireScorerAuth(req, res, next) {
 
 // ── Course constants ──────────────────────────────────────────────────────────
 const DEFAULT_PARS_18 = [4,3,4,3,5,4,4,4,4, 4,3,4,3,5,4,4,4,4];
-const DEFAULT_SI_18   = [11,4,15,7,1,9,3,13,17, 14,16,6,8,2,10,5,12,18];
+const DEFAULT_SI_18   = [1,2,3,4,5,6,7,8,9, 10,11,12,13,14,15,16,17,18];
 
 // ── Scoring helpers ───────────────────────────────────────────────────────────
 function autoGroupFromHandicap(handicap) {
@@ -327,7 +329,7 @@ async function computeLeaderboard(tournamentId) {
   const isStableford = tournament.format === 'stableford';
 
   const players = await dbAll(`
-    SELECT p.id, p.name, p.handicap, p.gender, p.country, p.club, p.is_locked,
+    SELECT p.id, p.name, p.handicap, p.gender, p.country, p.club, p.is_locked, p.handicap_type,
            tp.tee_time, tp.tee, tp.group_name, tp.status as player_status, tp.scorecard_locked
     FROM tournament_players tp
     JOIN players p ON p.id = tp.player_id
@@ -342,6 +344,7 @@ async function computeLeaderboard(tournamentId) {
   const rows = players.map(player => {
     const playerScores = scores.filter(s => s.player_id === player.id);
     const hcp = Number(player.handicap) || 0;
+    const hcpType = player.handicap_type || 'subtract'; // 'subtract' = normal, 'add' = penalty
     let totalStrokes = 0, netStrokes = 0, totalPar = 0, points = 0, netPoints = 0;
     const stats = { eagles: 0, birdies: 0, pars: 0, bogeys: 0, doublesPlus: 0 };
 
@@ -349,7 +352,9 @@ async function computeLeaderboard(tournamentId) {
       const idx18 = (s.hole - 1) % 18;
       const holePar = parMap[s.hole] || s.par || DEFAULT_PARS_18[idx18];
       const si = DEFAULT_SI_18[idx18];
-      const shots = getShotsReceived(hcp, si);
+      // For 'add' type: shots are ADDED to score (penalty), so flip the sign
+      const rawShots = getShotsReceived(Math.abs(hcp), si);
+      const shots = hcpType === 'add' ? -rawShots : rawShots;
       const net = Math.max(1, s.strokes - shots);
       totalStrokes += s.strokes; netStrokes += net; totalPar += holePar;
       const diff = s.strokes - holePar;
@@ -768,9 +773,9 @@ app.get('/api/players', async (req, res) => {
 
 app.post('/api/players', requireAuth, async (req, res) => {
   try {
-    const { name, handicap = 0, gender = 'male', country = 'UG', club = null } = req.body || {};
+    const { name, handicap = 0, gender = 'male', country = 'UG', club = null, handicap_type = 'subtract' } = req.body || {};
     if (!name || !String(name).trim()) return res.status(400).json({ error: 'Name is required' });
-    const result = await dbRun('INSERT INTO players (name, handicap, gender, country, club) VALUES (?, ?, ?, ?, ?)', [String(name).trim(), Number(handicap) || 0, gender || 'male', country || 'UG', club]);
+    const result = await dbRun('INSERT INTO players (name, handicap, gender, country, club, handicap_type) VALUES (?, ?, ?, ?, ?, ?)', [String(name).trim(), Number(handicap) || 0, gender || 'male', country || 'UG', club, handicap_type === 'add' ? 'add' : 'subtract']);
     res.status(201).json(await dbGet('SELECT * FROM players WHERE id = ?', [result.lastInsertRowid]));
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -779,8 +784,9 @@ app.patch('/api/players/:id', requireAuth, async (req, res) => {
   try {
     const existing = await dbGet('SELECT * FROM players WHERE id = ?', [req.params.id]);
     if (!existing) return res.status(404).json({ error: 'Not found' });
-    const { name = existing.name, handicap = existing.handicap, gender = existing.gender, country = existing.country, club = existing.club } = req.body || {};
-    await dbRun('UPDATE players SET name = ?, handicap = ?, gender = ?, country = ?, club = ? WHERE id = ?', [String(name).trim(), Number(handicap) || 0, gender || 'male', country || 'UG', club, req.params.id]);
+    const { name = existing.name, handicap = existing.handicap, gender = existing.gender, country = existing.country, club = existing.club, handicap_type } = req.body || {};
+    const hcpType = handicap_type !== undefined ? (handicap_type === 'add' ? 'add' : 'subtract') : (existing.handicap_type || 'subtract');
+    await dbRun('UPDATE players SET name = ?, handicap = ?, gender = ?, country = ?, club = ?, handicap_type = ? WHERE id = ?', [String(name).trim(), Number(handicap) || 0, gender || 'male', country || 'UG', club, hcpType, req.params.id]);
     res.json(await dbGet('SELECT * FROM players WHERE id = ?', [req.params.id]));
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
