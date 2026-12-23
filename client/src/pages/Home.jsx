@@ -162,8 +162,7 @@ export default function Home() {
     <div className="max-w-3xl mx-auto w-full min-h-[100dvh] flex items-center justify-center py-2">
       {/* Tournament Hero */}
       <section
-        className="w-full rounded-3xl px-5 py-3 sm:px-8 sm:py-4 text-center text-white relative overflow-hidden border border-gray-100 shadow-[0_10px_30px_rgba(10,40,40,0.12)]"
-        style={{ background: '#ffffff' }}
+        className="w-full rounded-3xl px-5 py-3 sm:px-8 sm:py-4 text-center text-white relative overflow-hidden border-2 border-white/70 bg-white/90 backdrop-blur-md shadow-[0_18px_50px_rgba(6,40,41,.32)]"
       >
         <div className="relative z-10">
           <div className="inline-block bg-white rounded-2xl px-4 py-3 mb-5 shadow-lg">
@@ -174,13 +173,13 @@ export default function Home() {
             Live Scoring
           </p>
           <div className="text-[#062829]">
-            <div className="poster-crazy text-2xl sm:text-3xl leading-none">
+            <div className="poster-crazy text-2xl sm:text-3xl leading-none mb-2 sm:mb-3">
               CRAZY
             </div>
-            <h1 className="poster-golf text-5xl sm:text-6xl leading-[0.82] text-[#25a52a]">
+            <h1 className="poster-golf text-5xl sm:text-6xl leading-[0.95] text-[#25a52a]">
               GOLF
             </h1>
-            <div className="poster-kwaacha mt-3 text-2xl sm:text-4xl leading-none">
+            <div className="poster-kwaacha mt-4 sm:mt-5 text-2xl sm:text-4xl leading-none">
               KWAACHA
             </div>
           </div>

@@ -43,6 +43,8 @@ export const addTournamentRound = (id, pars, courseNine) =>
     `/tournaments/${id}/rounds`,
     pars || courseNine ? { pars: pars || undefined, courseNine: courseNine || undefined } : {}
   );
+export const removeTournamentRound = (id, roundNumber) =>
+  api.delete(`/tournaments/${id}/rounds/${roundNumber}`);
 
 export const applyTournamentCut = (id, data) => api.patch(`/tournaments/${id}/cut`, data);
 export const setTournamentPlayerStatus = (id, playerId, status) =>

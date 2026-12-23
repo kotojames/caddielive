@@ -185,18 +185,19 @@ export default function Scorecard() {
   const hcp = player.handicap || 0;
   const handicapType = player.handicap_type || 'subtract';
 
-  // Each round is always 9 holes:
-  // Round 1 (index 0) = Front 9  → holes 1–9  (COURSE.front9)
-  // Round 2 (index 1) = Back 9   → holes 10–18 (COURSE.back9)
   function getHoleDataForRound(roundIndex) {
-    // Always 9 holes per round — front9 or back9 from course data
-    const nineHoles = roundIndex === 0 ? ALL_HOLES.slice(0, 9) : ALL_HOLES.slice(9, 18);
-    return nineHoles.map(h => {
-      const absHole = roundIndex === 0 ? h.hole : h.hole; // holes 1-9 or 10-18 as stored
+    const startHole = roundIndex * holesPerRound + 1;
+    const roundTemplate = holesPerRound === 9
+      ? (roundIndex % 2 === 0 ? ALL_HOLES.slice(0, 9) : ALL_HOLES.slice(9, 18))
+      : ALL_HOLES.slice(0, holesPerRound);
+
+    return roundTemplate.map((h, index) => {
+      const absHole = startHole + index;
+      const courseTemplateIndex = (absHole - 1) % 18;
       return {
         ...h,
         hole: absHole,
-        par: parMap[absHole] || h.par || DEFAULT_PARS_18[(h.hole - 1) % 18],
+        par: parMap[absHole] || DEFAULT_PARS_18[courseTemplateIndex],
       };
     });
   }

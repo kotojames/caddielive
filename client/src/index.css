@@ -147,6 +147,8 @@ textarea {
 .leaderboard-page .leaderboard-topbar {
   position: relative;
   overflow: hidden;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .leaderboard-page .leaderboard-topbar::after {

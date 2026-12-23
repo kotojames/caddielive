@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api, {
   addTournamentRound,
+  removeTournamentRound,
   applyTournamentCut,
   batchScores,
   getTournamentAudit,
@@ -116,8 +117,11 @@ export default function AdminTournament() {
   const [cutFormat, setCutFormat] = useState('');
   const [cutNotice, setCutNotice] = useState('');
   const [showRoundSetup, setShowRoundSetup] = useState(false);
+  const [showRoundManager, setShowRoundManager] = useState(false);
   const [roundNineChoice, setRoundNineChoice] = useState('back9');
   const [roundPars, setRoundPars] = useState(() => DEFAULT_PARS_18.slice(9, 18));
+  const [selectedRoundToRemove, setSelectedRoundToRemove] = useState(2);
+  const [removingRound, setRemovingRound] = useState(false);
 
   const [showAutoDraw, setShowAutoDraw] = useState(false);
   const [autoStartTime, setAutoStartTime] = useState('07:30');
@@ -220,6 +224,27 @@ export default function AdminTournament() {
       setDrawNotice(`Round ${nextRound} added — holes ${first}-${last} are now open for scoring.`);
     } catch (err) {
       alert(err.response?.data?.error || err.message || 'Could not add round');
+    }
+  }
+
+  async function handleRemoveRound() {
+    const currentRounds = Number(tournament.rounds) || 1;
+    const roundNumber = Number(selectedRoundToRemove);
+    if (currentRounds <= 1) return;
+    if (!Number.isInteger(roundNumber) || roundNumber < 1 || roundNumber > currentRounds) return;
+    if (!confirm(`Remove Round ${roundNumber}? All scores and par data for this round will be deleted.`)) return;
+    setRemovingRound(true);
+    try {
+      await removeTournamentRound(id, roundNumber);
+      await refreshTournament();
+      setShowRoundSetup(false);
+      setShowRoundManager(false);
+      setSelectedRoundToRemove(Math.min(roundNumber, currentRounds - 1));
+      setDrawNotice(`Round ${roundNumber} removed.`);
+    } catch (err) {
+      alert(err.response?.data?.error || err.message || 'Could not remove round');
+    } finally {
+      setRemovingRound(false);
     }
   }
 
@@ -579,11 +604,55 @@ export default function AdminTournament() {
               Add Round
             </button>
           )}
+          {(tournament.rounds || 1) > 1 && (
+            <button
+              type="button"
+              onClick={() => setShowRoundManager(v => !v)}
+              className="text-xs px-3 py-2 rounded-xl font-medium border border-red-200 bg-red-50 text-red-700"
+            >
+              Manage Rounds
+            </button>
+          )}
           <Link to={`/leaderboard/${id}`} className="text-sm font-medium hover:underline ml-1" style={{ color: '#25a52a' }}>
             View Leaderboard →
           </Link>
         </div>
       </div>
+
+      {showRoundManager && (
+        <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-red-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-semibold text-gray-900">Manage Tournament Rounds</h2>
+              <p className="text-xs text-gray-500">Select a round to remove it and all of its scores.</p>
+            </div>
+            <button type="button" onClick={() => setShowRoundManager(false)} className="text-xs text-gray-500 hover:text-gray-800">Close</button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {Array.from({ length: tournament.rounds || 1 }, (_, i) => i + 1).map(roundNumber => (
+              <button
+                key={roundNumber}
+                type="button"
+                onClick={() => setSelectedRoundToRemove(roundNumber)}
+                className="px-4 py-2 rounded-xl border text-xs font-semibold"
+                style={selectedRoundToRemove === roundNumber
+                  ? { backgroundColor: '#25a52a', color: 'white', borderColor: '#25a52a' }
+                  : { backgroundColor: 'white', color: '#4b5563', borderColor: '#e5e7eb' }}
+              >
+                Round {roundNumber}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={handleRemoveRound}
+            disabled={removingRound || (tournament.rounds || 1) <= 1}
+            className="text-xs px-4 py-2 rounded-xl font-medium border border-red-200 bg-red-50 text-red-700 disabled:opacity-50"
+          >
+            {removingRound ? 'Removing…' : `Remove Round ${selectedRoundToRemove}`}
+          </button>
+        </div>
+      )}
 
       {showRoundSetup && (
         <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-[#25a52a]/30 shadow-sm p-4 sm:p-5 space-y-3">
@@ -630,6 +699,12 @@ export default function AdminTournament() {
               </label>
             ))}
           </div>
+          <p className="text-xs text-gray-500">
+            Round {(tournament.rounds || 1) + 1} par:
+            <strong className="ml-1 text-[#25a52a]">
+              {roundPars.reduce((total, par) => total + Number(par || 0), 0)}
+            </strong>
+          </p>
           <button
             type="button"
             onClick={handleAddRound}

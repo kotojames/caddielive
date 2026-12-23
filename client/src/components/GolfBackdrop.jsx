@@ -4,13 +4,46 @@ export default function GolfBackdrop() {
   const location = useLocation();
   const isPosterPage = location.pathname === '/' || /^\/(live|leaderboard)(\/|$)/.test(location.pathname);
 
+  if (location.pathname === '/') {
+    return (
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 pointer-events-none overflow-hidden no-print print:hidden"
+      >
+        <img
+          src="/login-bg.jpg"
+          alt=""
+          className="w-full h-full object-cover object-center scale-[1.08] blur-[6px]"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(0,0,0,.78) 0%, rgba(6,40,41,.68) 48%, rgba(0,0,0,.82) 100%)',
+          }}
+        />
+      </div>
+    );
+  }
+
   if (isPosterPage) {
     return (
       <div
         aria-hidden="true"
-        className="fixed inset-0 -z-10 pointer-events-none overflow-hidden bg-white no-print print:hidden"
+        className="fixed inset-0 -z-10 pointer-events-none overflow-hidden no-print print:hidden"
       >
-        <div className="absolute inset-0 bg-white" />
+        <img
+          src="/login-bg.jpg"
+          alt=""
+          className="w-full h-full object-cover object-center scale-[1.04] blur-[2px]"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(255,255,255,.82) 0%, rgba(245,249,248,.70) 48%, rgba(255,255,255,.84) 100%)',
+          }}
+        />
       </div>
     );
   }

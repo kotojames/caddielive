@@ -39,8 +39,8 @@ function ToParText({ value, display }) {
   return <span className="text-gray-800 font-medium">{display}</span>;
 }
 
-function MoveCell({ change }) {
-  if (!change) {
+function MoveCell({ change, hasScores = true }) {
+  if (!hasScores || !change) {
     // No movement recorded yet — show neutral dash
     return <span className="inline-flex items-center justify-center w-7 h-7 text-gray-300 text-xs font-medium">—</span>;
   }
@@ -95,15 +95,16 @@ function InlinePlayerCard({ row, tournament, parMap, netMode, change }) {
   const frontTemplate = ALL_HOLES.slice(0, frontCount);
   const backTemplate = hasBack ? ALL_HOLES.slice(9, 18) : [];
 
-  function renderNineBlock(template, offsetLabel) {
+  function renderNineBlock(template, offsetLabel, roundOffset = 0, absoluteStart = roundOffset + 1) {
+    const roundNumber = (roundOffset / holesPerRound) + 1;
     return (
       <div className="overflow-x-auto mb-4">
         <table className="w-full border-collapse text-center text-xs min-w-[460px]">
           <thead>
             <tr className="border-b border-gray-200 text-gray-500">
               <th className="py-2 px-2 text-left font-medium w-24">HOLE</th>
-              {template.map(h => (
-                <th key={h.hole} className="py-2 px-1 font-medium">{h.hole}</th>
+              {template.map((h, index) => (
+                <th key={h.hole} className="py-2 px-1 font-medium">{absoluteStart + index}</th>
               ))}
               <th className="py-2 px-2 font-semibold text-gray-700">{offsetLabel}</th>
             </tr>
@@ -112,38 +113,34 @@ function InlinePlayerCard({ row, tournament, parMap, netMode, change }) {
             {/* Par */}
             <tr className="border-b border-gray-100 text-gray-600 bg-gray-50/70">
               <td className="py-1.5 px-2 text-left font-medium text-gray-400">PAR</td>
-              {template.map(h => (
-                <td key={h.hole} className="py-1.5 px-1">{parMap[h.hole] || h.par}</td>
-              ))}
+              {template.map((h, index) => {
+                const absHole = absoluteStart + index;
+                return <td key={h.hole} className="py-1.5 px-1">{parMap[absHole] || h.par}</td>;
+              })}
               <td className="py-1.5 px-2 font-semibold">
-                {template.reduce((s, h) => s + (parMap[h.hole] || h.par), 0)}
+                {template.reduce((s, h, index) => s + (parMap[absoluteStart + index] || h.par), 0)}
               </td>
             </tr>
-            {/* Stacked Rounds */}
-            {Array.from({ length: rounds }, (_, rIdx) => {
-              const rOffset = rIdx * holesPerRound;
-              const rTotal = template.reduce((s, h) => {
-                const sc = scoreByHole[rOffset + h.hole];
-                return s + (sc ? (netMode ? sc.netStrokes : sc.strokes) : 0);
-              }, 0);
-              return (
-                <tr key={rIdx} className="border-b border-gray-100">
-                  <td className="py-2 px-2 text-left font-semibold text-gray-700">ROUND {rIdx + 1}</td>
-                  {template.map(h => {
-                    const absHole = rOffset + h.hole;
-                    const sc = scoreByHole[absHole];
-                    const holePar = parMap[absHole] || h.par;
-                    const val = sc ? (netMode ? sc.netStrokes : sc.strokes) : null;
-                    return (
-                      <td key={h.hole} className="py-1.5 px-1">
-                        <ScoreBadge strokes={val} par={holePar} size="sm" />
-                      </td>
-                    );
-                  })}
-                  <td className="py-2 px-2 font-semibold text-gray-800">{rTotal || '—'}</td>
-                </tr>
-              );
-            })}
+            <tr className="border-b border-gray-100">
+              <td className="py-2 px-2 text-left font-semibold text-gray-700">ROUND {roundNumber}</td>
+              {template.map((h, index) => {
+                const absHole = absoluteStart + index;
+                const sc = scoreByHole[absHole];
+                const holePar = parMap[absHole] || h.par;
+                const val = sc ? (netMode ? sc.netStrokes : sc.strokes) : null;
+                return (
+                  <td key={h.hole} className="py-1.5 px-1">
+                    <ScoreBadge strokes={val} par={holePar} size="sm" />
+                  </td>
+                );
+              })}
+              <td className="py-2 px-2 font-semibold text-gray-800">
+                {template.reduce((s, h, index) => {
+                  const sc = scoreByHole[absoluteStart + index];
+                  return s + (sc ? (netMode ? sc.netStrokes : sc.strokes) : 0);
+                }, 0) || '—'}
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -213,7 +210,7 @@ function InlinePlayerCard({ row, tournament, parMap, netMode, change }) {
           <div>
             <div className="text-[10px] uppercase tracking-wider text-gray-400">MOVE</div>
             <div className="text-2xl font-medium text-gray-700 mt-0.5">
-              <MoveCell change={change} />
+              <MoveCell change={change} hasScores={(row.thru || 0) > 0} />
             </div>
           </div>
           <div>
@@ -263,8 +260,22 @@ function InlinePlayerCard({ row, tournament, parMap, netMode, change }) {
 
       {subTab === 'scorecard' ? (
         <div className="bg-white rounded-2xl border border-gray-100 p-3">
-          {renderNineBlock(frontTemplate, 'OUT')}
-          {hasBack && renderNineBlock(backTemplate, 'IN')}
+          {Array.from({ length: rounds }, (_, roundIndex) => {
+            if (holesPerRound === 9) {
+              const template = roundIndex === 0 ? ALL_HOLES.slice(0, 9) : ALL_HOLES.slice(9, 18);
+              return (
+                <div key={roundIndex}>
+                  {renderNineBlock(template, roundIndex === 0 ? 'OUT' : 'IN', roundIndex * holesPerRound, roundIndex * holesPerRound + 1)}
+                </div>
+              );
+            }
+            return (
+              <div key={roundIndex}>
+                {renderNineBlock(frontTemplate, 'OUT', roundIndex * holesPerRound, roundIndex * holesPerRound + 1)}
+                {renderNineBlock(backTemplate, 'IN', roundIndex * holesPerRound, roundIndex * holesPerRound + 10)}
+              </div>
+            );
+          })}
           <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-gray-500 pt-2">
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-amber-400 inline-block" /> EAGLE OR BETTER
@@ -329,6 +340,7 @@ export default function Leaderboard() {
   const [selectedRound, setSelectedRound] = useState(1);
 
   const prevPositions = useRef(null);
+
   const STORAGE_KEY = `posChanges_${id}`;
   const [posChanges, setPosChanges] = useState(() => {
     // Restore last known movements from localStorage so arrows survive refresh
@@ -351,6 +363,14 @@ export default function Leaderboard() {
         setTournament(data);
         const rows = data.leaderboard || [];
         setLeaderboard(rows);
+        setPosChanges(prev => {
+          const next = {};
+          rows.forEach(row => {
+            if (row.thru > 0 && prev[row.playerId]) next[row.playerId] = prev[row.playerId];
+          });
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch {}
+          return next;
+        });
 
         // Seed initial positions so first live update shows ▲ / ▼
         const posMap = {};
@@ -381,6 +401,10 @@ export default function Leaderboard() {
 
           const changes = { ...existing };
           incoming.forEach(row => {
+            if (!row.thru || row.thru <= 0) {
+              delete changes[row.playerId];
+              return;
+            }
             const oldPos = prevPositions.current[row.playerId];
             if (oldPos !== undefined && row.position != null) {
               if (row.position < oldPos) {
@@ -520,7 +544,7 @@ export default function Leaderboard() {
       {tournament && (
         <div className="mb-5">
           {/* Top bar: club, title, weather */}
-          <div className="leaderboard-topbar bg-white border border-[#25a52a] shadow-[0_10px_28px_rgba(37,165,42,.16)] rounded-2xl px-4 py-3 sm:px-5 sm:py-4 mb-3">
+          <div className="leaderboard-topbar bg-white/80 backdrop-blur-md border border-white/90 shadow-[0_10px_28px_rgba(37,165,42,.16)] rounded-2xl px-4 py-3 sm:px-5 sm:py-4 mb-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0 flex items-center gap-3">
                 <Link
@@ -733,7 +757,7 @@ export default function Leaderboard() {
                                 </span>
                               </td>
                               <td className="px-0 sm:px-2 py-2.5 sm:py-3 text-center">
-                                <MoveCell change={change} />
+                                <MoveCell change={change} hasScores={(row.thru || 0) > 0} />
                               </td>
                               <td className="px-1 sm:px-3 py-2.5 sm:py-3 border-r border-gray-200 overflow-hidden">
                                 <div className="flex items-center gap-1 min-w-0">
@@ -869,7 +893,7 @@ export default function Leaderboard() {
                 return (
                   <tr key={row.playerId} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="px-3 py-2.5 font-semibold text-gray-700">{row.posDisplay}</td>
-                    <td className="px-2 py-2.5 text-center"><MoveCell change={change} /></td>
+                    <td className="px-2 py-2.5 text-center"><MoveCell change={change} hasScores={(row.thru || 0) > 0} /></td>
                     <td className="px-3 py-2.5 font-medium text-gray-900 sticky left-0 bg-white z-10">
                       <Link to={`/scorecard/${id}/${row.playerId}`} className="hover:underline flex items-center gap-2">
                         <CountryFlag code={row.country} />

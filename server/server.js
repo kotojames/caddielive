@@ -677,6 +677,73 @@ app.post('/api/tournaments/:id/rounds', requireAuth, async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+app.delete('/api/tournaments/:id/rounds', requireAuth, async (req, res) => {
+  try {
+    const tournament = await dbGet('SELECT * FROM tournaments WHERE id = ?', [req.params.id]);
+    if (!tournament) return res.status(404).json({ error: 'Not found' });
+
+    const hpr = Number(tournament.holes_per_round) || (Number(tournament.holes) === 9 ? 9 : 18);
+    const currentRounds = Number(tournament.rounds) || Math.max(1, Math.ceil((Number(tournament.holes) || hpr) / hpr));
+    if (currentRounds <= 1) return res.status(400).json({ error: 'Cannot remove the only round' });
+
+    const newRounds = currentRounds - 1;
+    const newHoles = newRounds * hpr;
+    await dbRun('DELETE FROM scores WHERE tournament_id = ? AND hole > ?', [req.params.id, newHoles]);
+    await dbRun('DELETE FROM score_audit WHERE tournament_id = ? AND hole > ?', [req.params.id, newHoles]);
+    await dbRun('DELETE FROM pars WHERE tournament_id = ? AND hole > ?', [req.params.id, newHoles]);
+    await dbRun('UPDATE tournaments SET rounds = ?, holes = ? WHERE id = ?', [newRounds, newHoles, req.params.id]);
+
+    const parRows = await dbAll('SELECT par FROM pars WHERE tournament_id = ? AND hole <= ?', [req.params.id, newHoles]);
+    const parTotal = parRows.reduce((sum, r) => sum + Number(r.par), 0);
+    await dbRun('UPDATE tournaments SET par_total = ? WHERE id = ?', [parTotal, req.params.id]);
+
+    const updated = formatTournamentRow(await dbGet('SELECT * FROM tournaments WHERE id = ?', [req.params.id]));
+    const leaderboard = await computeLeaderboard(req.params.id);
+    io.emit('tournament_update', { tournament: updated });
+    io.emit('score_update', { tournamentId: Number(req.params.id), leaderboard });
+    res.json(updated);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/tournaments/:id/rounds/:round', requireAuth, async (req, res) => {
+  try {
+    const tournament = await dbGet('SELECT * FROM tournaments WHERE id = ?', [req.params.id]);
+    if (!tournament) return res.status(404).json({ error: 'Not found' });
+
+    const hpr = Number(tournament.holes_per_round) || (Number(tournament.holes) === 9 ? 9 : 18);
+    const currentRounds = Number(tournament.rounds) || Math.max(1, Math.ceil((Number(tournament.holes) || hpr) / hpr));
+    const roundNumber = Number(req.params.round);
+    if (currentRounds <= 1) return res.status(400).json({ error: 'Cannot remove the only round' });
+    if (!Number.isInteger(roundNumber) || roundNumber < 1 || roundNumber > currentRounds) {
+      return res.status(400).json({ error: 'Invalid round number' });
+    }
+
+    const startHole = (roundNumber - 1) * hpr + 1;
+    const endHole = roundNumber * hpr;
+    const newRounds = currentRounds - 1;
+    const newHoles = newRounds * hpr;
+
+    await dbRun('DELETE FROM scores WHERE tournament_id = ? AND hole >= ? AND hole <= ?', [req.params.id, startHole, endHole]);
+    await dbRun('DELETE FROM score_audit WHERE tournament_id = ? AND hole >= ? AND hole <= ?', [req.params.id, startHole, endHole]);
+    await dbRun('DELETE FROM pars WHERE tournament_id = ? AND hole >= ? AND hole <= ?', [req.params.id, startHole, endHole]);
+
+    await dbRun('UPDATE scores SET hole = hole - ? WHERE tournament_id = ? AND hole > ?', [hpr, req.params.id, endHole]);
+    await dbRun('UPDATE score_audit SET hole = hole - ? WHERE tournament_id = ? AND hole > ?', [hpr, req.params.id, endHole]);
+    await dbRun('UPDATE pars SET hole = hole - ? WHERE tournament_id = ? AND hole > ?', [hpr, req.params.id, endHole]);
+
+    await dbRun('UPDATE tournaments SET rounds = ?, holes = ? WHERE id = ?', [newRounds, newHoles, req.params.id]);
+    const parRows = await dbAll('SELECT par FROM pars WHERE tournament_id = ? AND hole <= ?', [req.params.id, newHoles]);
+    const parTotal = parRows.reduce((sum, r) => sum + Number(r.par), 0);
+    await dbRun('UPDATE tournaments SET par_total = ? WHERE id = ?', [parTotal, req.params.id]);
+
+    const updated = formatTournamentRow(await dbGet('SELECT * FROM tournaments WHERE id = ?', [req.params.id]));
+    const leaderboard = await computeLeaderboard(req.params.id);
+    io.emit('tournament_update', { tournament: updated });
+    io.emit('score_update', { tournamentId: Number(req.params.id), leaderboard });
+    res.json(updated);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 app.get('/api/tournaments/:id', async (req, res) => {
   try {
     const raw = await dbGet('SELECT * FROM tournaments WHERE id = ?', [req.params.id]);
